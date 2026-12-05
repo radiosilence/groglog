@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.5
+
+### Added
+
+- **Android download on groglog.io.** The site links to the APK of the latest release.
+
+### Changed
+
+- **Red is kept for the heaviest days.** A day over its budget is orange, and turns red only at twice the budget or more. With no goal, the guideline's two units a day stands in for the budget. Once a goal is set, the days before it starts are purple, darker the more was drunk, so a log that predates its taper no longer reads as a wall of red. With Differentiate Without Colour on, `!!` now marks twice the budget.
+
+### Internal
+
+- **Cargo dependencies updated.** `cargo update` moves 21 crate(s) to their newest releases: `anstyle`, `anyhow`, `bumpalo`, `bytes`, `clap`, `clap_builder`, `clap_derive`, `clap_lex`, `errno`, `hashbrown`, `itoa`, `pin-project-lite`, `rustc-hash`, `serde_spanned`, `syn`, `toml`, `toml_datetime`, `toml_parser`, `toml_writer`, `uuid`, `winnow`.
+
 ## 1.2.4
 
 ### Internal
