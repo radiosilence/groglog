@@ -204,6 +204,7 @@ static GENERICS: &[Generic] = &[
             (VesselKind::Can, 440.0, 2.10),
             (VesselKind::Can, 500.0, 2.40),
             (VesselKind::Bottle, 330.0, 1.95),
+            (VesselKind::Bottle, 500.0, 2.60),
             (VesselKind::Bottle, 660.0, 3.15),
         ],
     },

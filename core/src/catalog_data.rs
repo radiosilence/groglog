@@ -10,6 +10,7 @@ const PINT: Size = Size::new(Pint, 568.0);
 const HALF: Size = Size::new(Half, 284.0);
 const CAN250: Size = Size::new(Can, 250.0);
 const CAN330: Size = Size::new(Can, 330.0);
+const CAN350: Size = Size::new(Can, 350.0);
 const CAN355: Size = Size::new(Can, 355.0);
 const CAN440: Size = Size::new(Can, 440.0);
 const CAN480: Size = Size::new(Can, 480.0);
@@ -78,7 +79,7 @@ pub(crate) static ENTRIES: &[Entry] = &[
     e("Mahou Cinco Estrellas", Beer, 4.8, &[(PINT, 7.0), (BOTTLE330, 1.5)]),
     e("Cruzcampo", Beer, 4.4, &[(PINT, 6.45), (CAN440, 1.13)]),
     e("Poretti", Beer, 4.8, &[(PINT, 7.0), (BOTTLE330, 0.96)]),
-    e("Asahi Super Dry", Beer, 5.0, &[(PINT, 7.4), (BOTTLE330, 1.63)]),
+    e("Asahi Super Dry", Beer, 5.0, &[(PINT, 7.4), (BOTTLE330, 1.63), (CAN440, 1.94)]),
     e("Corona", Beer, 4.5, &[(BOTTLE330, 1.08)]),
     e("Sol", Beer, 4.2, &[(BOTTLE330, 0.67)]),
     e("Modelo Especial", Beer, 4.5, &[(BOTTLE330, 1.75)]),
@@ -93,12 +94,28 @@ pub(crate) static ENTRIES: &[Entry] = &[
     e("Chang", Beer, 5.0, &[(Size::new(Bottle, 320.0), 2.12)]),
     e("Saigon Beer", Beer, 4.8, &[(BOTTLE330, 1.75)]),
     e("Sapporo Premium", Beer, 4.8, &[(CAN500, 2.6)]),
+    // Kirin Ichiban is brewed in the UK at 4.6%; the Japanese original is 5%.
+    e("Kirin Ichiban", Beer, 4.6, &[(CAN440, 1.81), (BOTTLE330, 1.72)]),
+    // Orion is brewed for the UK by St Peter's and sold by Waitrose in fours; the bottle is a single price.
+    e("Orion The Draft", Beer, 5.0, &[(CAN330, 1.25), (BOTTLE330, 1.95)]),
+    // Imported, so sold singly by Japanese grocers.
+    e("Yebisu", Beer, 5.0, &[(CAN350, 4.69)]),
+    e("Suntory The Premium Malt's", Beer, 5.5, &[(CAN350, 3.99)]),
     e("Hitachino Nest White Ale", Beer, 5.5, &[(CAN330, 3.1)]),
     e("Cass Fresh", Beer, 4.5, &[(BOTTLE330, 2.1)]),
     e("Leo", Beer, 5.0, &[(BOTTLE330, 1.65)]),
     e("Beerlao", Beer, 5.0, &[(Size::new(Bottle, 640.0), 6.99)]),
     // Korean rice wine, at the strength and bottle size of a strong beer, which is how it is drunk.
     e("Kooksoondang Makgeolli", Beer, 6.0, &[(Size::new(Bottle, 750.0), 5.99)]),
+    // Egyptian, not sold in the UK: shop prices in Egypt at about 64 pounds (EGP) to the pound sterling. Stella is
+    // Al Ahram's lager and unrelated to Stella Artois. El King is brewed at 10% and 15%, two entries. Luxor has no
+    // published price, so it takes Sakara Gold's.
+    e("Stella (Egypt)", Beer, 4.5, &[(CAN500, 0.94)]),
+    e("Sakara Gold", Beer, 4.0, &[(CAN500, 0.85), (BOTTLE500, 1.0)]),
+    e("Sakara El King", Beer, 10.0, &[(CAN500, 1.17)]),
+    e("Sakara El King 15", Beer, 15.0, &[(CAN500, 1.33)]),
+    e("Meister Max", Beer, 8.0, &[(CAN500, 1.02)]),
+    e("Luxor Classic", Beer, 4.0, &[(CAN500, 0.85)]),
     e("Red Stripe", Beer, 4.7, &[(CAN440, 1.5), (BOTTLE330, 1.25)]),
     // Polish. "Mocne" is the strong version of a beer and a separate entry: Perła Chmielowa is 6%, Perła Mocna
     // 7.1%.
