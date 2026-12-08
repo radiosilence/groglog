@@ -6,13 +6,13 @@ TestFlight once Apple has processed it. The app's tests are not run again on `ma
 macOS runners are shared with every other repository on the account, so each run takes at most one. A pull request
 takes one only when it changes something the iOS app is built from; the paths that do are the `apple` list in the
 workflow's `changes` job. `gh workflow run testflight.yml` uploads `main` again without a new commit. The listing and review submission
-are driven from the terminal by `scripts/app-store.py` (`just store <command>`), so the App Store Connect website is
+are driven from the terminal by `mise run store` (`mise run store <command>`), so the App Store Connect website is
 needed only for what Apple offers no API for.
 
 Signing is Xcode's cloud-managed kind, authenticated with an App Store Connect API key, so no provisioning profile is
 kept anywhere. Archiving also needs an Apple Development identity, which a runner lacks; without one Xcode has Apple
 issue a new certificate on every run until the account reaches its limit. CI therefore imports one stored certificate,
-shared with koan's CI. `scripts/testflight.sh` runs the same on a laptop given the same environment.
+shared with koan's CI. `mise run testflight` runs the same on a laptop given the same environment.
 
 ## Setting it up
 
@@ -36,7 +36,7 @@ An internal TestFlight group with access to all builds hands each processed uplo
 having to add it; internal testers must be App Store Connect users.
 
 Each CI build's What to Test is set from CHANGELOG.md: the section for `MARKETING_VERSION`, or Unreleased when there
-is none yet. `just store whats-new BUILD` sets it by hand.
+is none yet. `mise run store whats-new BUILD` sets it by hand.
 
 Outside testers join through the public group's link, https://testflight.apple.com/join/GKQQyk7P. A build reaches them
 only once it has been added to that group and passed Apple's beta review, which the first build of each version needs.
@@ -47,27 +47,27 @@ Every change adds a fragment under `changelog.d/unreleased/` (see `changelog.d/R
 from them, by the release PR alone, and never edited by hand. TestFlight's What to Test and Play's release notes are
 assembled from the fragments, so they are current before a release is cut.
 
-1. `just release patch|minor|major` (or an exact version) branches from `main`, raises `MARKETING_VERSION` in `project.yml`,
-   turns the unreleased fragments into that version with `just changelog --release`, and opens the release PR with the
+1. `mise run release patch|minor|major` (or an exact version) branches from `main`, raises `MARKETING_VERSION` in `project.yml`,
+   turns the unreleased fragments into that version with `mise run changelog --release`, and opens the release PR with the
    changelog section as its body; `gh workflow run release.yml` does the same from CI. Merging it uploads the builds
    and publishes the GitHub release, and so its tag, with the APK attached (see below). If the release fails,
    `gh workflow run ci-cd.yml` on `main` makes it, as long as the version has no release yet.
 2. For an update, add a `## What's new` section to [app-store.md](app-store.md). Apple requires release notes on every
    version after the first and refuses them on the first.
-3. `just store listing` pushes app-store.md to the listing, creating the version in App Store Connect if needed.
-   `just store screenshots` retakes the screenshots and replaces the listing's set, when the app has changed visibly.
-4. `just store submit` attaches the newest processed build of that version and submits it for review. An approved
+3. `mise run store listing` pushes app-store.md to the listing, creating the version in App Store Connect if needed.
+   `mise run store screenshots` retakes the screenshots and replaces the listing's set, when the app has changed visibly.
+4. `mise run store submit` attaches the newest processed build of that version and submits it for review. An approved
    version is released straight away.
 
-To replace the build of a version already waiting for review, `just store withdraw` takes it out of review once the
-new build has processed; `just store submit` then attaches that build and sends it again. Review starts over.
+To replace the build of a version already waiting for review, `mise run store withdraw` takes it out of review once the
+new build has processed; `mise run store submit` then attaches that build and sends it again. Review starts over.
 
-When App Review asks for more information, answer in the Review notes section of app-store.md, which `just store
-listing` sends, and attach anything else, such as a screen recording, with `just store review-attachment FILE`.
+When App Review asks for more information, answer in the Review notes section of app-store.md, which `mise run store
+listing` sends, and attach anything else, such as a screen recording, with `mise run store review-attachment FILE`.
 The recording App Review asked for with 1.1.0, starting from launch and covering the main flow, is kept outside the
 repository at `~/Documents/GrogLog/app-review-recording-1.1.0-build-1025.mp4`; re-record it when the app changes visibly.
 
-`just store` on its own shows the versions, recent builds and review state.
+`mise run store` on its own shows the versions, recent builds and review state.
 
 The script reads the API key from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8`; the key and issuer IDs
 are in `mise.toml`. App Privacy, the EU trader declaration and agreements have no API and are set on the website, once.
@@ -79,9 +79,9 @@ can never collide with one uploaded by hand. The version shown in the App Store 
 
 ## Screenshots
 
-`scripts/store-screenshots.sh <dir>` takes the 6.9-inch set App Store Connect requires, from the demo data with
+`mise run store-screenshots <dir>` takes the 6.9-inch set App Store Connect requires, from the demo data with
 Apple's standard status bar. The website uses the same images, in both appearances (`light` and `dark`, the script's second argument), so re-run it for each and copy them into `site/public/screens`
-when the app changes visibly. Then run `scripts/render-share-image.sh`, which builds the site's link-preview image
+when the app changes visibly. Then run `mise run render-share-image`, which builds the site's link-preview image
 (`site/public/share.png`, 1200×630) from the app icon and two of those screenshots.
 
 ## Android
@@ -102,10 +102,10 @@ To release a version on Android:
 
 1. Let CI put the build on the internal track, and check it on a phone.
 2. Move it to the closed test or production with Testing › Internal testing › Promote release in Play Console, or
-   upload the same bundle (the run's `bundle` artifact) with `scripts/play.py upload app-release.aab alpha` or
+   upload the same bundle (the run's `bundle` artifact) with `mise run play upload app-release.aab alpha` or
    `production`. Play reviews closed and production releases.
-3. When the listing has changed, `scripts/play.py listing` pushes `android/store/listing.toml` and the graphics. Run
-   `scripts/render-play-graphics.sh` first if the icon has changed.
+3. When the listing has changed, `mise run play listing` pushes `android/store/listing.toml` and the graphics. Run
+   `mise run render-play-graphics` first if the icon has changed.
 
 A push to `main` that changes `MARKETING_VERSION` to a version with no GitHub release is released by the `Publish
 GitHub Release` job in `.github/workflows/ci-cd.yml`, once `Checks` has passed: it publishes the release on that commit
@@ -119,5 +119,5 @@ Play install, or the other way round. Releases are made only this way; one publi
 Every run on `main` that builds the Android app also builds and signs the APK, prints its certificate and version, and
 keeps it as the run's `apk` artifact for a week, so the latest such run shows whether a release would work.
 
-`scripts/play.py status` shows what each track holds. It authenticates with the service account's key in
+`mise run play status` shows what each track holds. It authenticates with the service account's key in
 `PLAY_SERVICE_ACCOUNT_JSON`.

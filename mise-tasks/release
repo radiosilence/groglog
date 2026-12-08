@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+#MISE description="Open a release pull request"
+#USAGE arg "<version>" help="patch, minor, major, or an exact X.Y.Z"
+#USAGE complete "version" run="printf '%s\\n' patch minor major"
+#USAGE flag "--no-push" help="Stop after the commit"
 # Prepare a release PR: branch from origin/main, raise MARKETING_VERSION, turn the unreleased changelog fragments into
 # the release, commit, push and open the PR. Never creates or pushes a tag: merging the PR is what releases.
 #
-#   scripts/release.sh X.Y.Z|patch|minor|major [--no-push]
+#   mise run release X.Y.Z|patch|minor|major [--no-push]
 set -euo pipefail
 
 version=""
@@ -14,7 +18,7 @@ for arg in "$@"; do
     *) version="$arg" ;;
   esac
 done
-usage() { echo "usage: scripts/release.sh X.Y.Z|patch|minor|major [--no-push]" >&2; exit 2; }
+usage() { echo "usage: mise run release X.Y.Z|patch|minor|major [--no-push]" >&2; exit 2; }
 [ -n "$version" ] || usage
 
 cd "$(git rev-parse --show-toplevel)"
@@ -66,7 +70,7 @@ rm -f project.yml.bak
 [ "$(grep -c "MARKETING_VERSION: $version\$" project.yml)" -ge 1 ] || { echo "project.yml was not updated" >&2; exit 1; }
 ! grep -q "MARKETING_VERSION: $current\$" project.yml
 
-python3 scripts/changelog.py --release "$version"
+mise-tasks/changelog/_default --release "$version"
 
 git add -A
 git commit -q -m "release: v$version"

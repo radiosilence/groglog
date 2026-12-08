@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Creates the Play upload key, keeps it in 1Password and sets CI's signing secrets"
+#
+# Creates the Play upload key, keeps it in 1Password and sets CI's signing secrets. Once only.
+set -euo pipefail
+PATH="$(mise where java)/bin:$PATH" mise-tasks/android/android-upload-key

@@ -1,4 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#MISE description="Renders site/public/share.png, the link-preview image, from the app icon and the site's screenshots"
+#MISE hide=true
 # Renders site/public/share.png, the link-preview image, from the app icon and the site's screenshots.
 set -e
 cd "$(dirname "$0")/.."

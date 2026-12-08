@@ -1,4 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#MISE description="Renders android/store/icon.png (512×512) and android/store/feature-graphic.png (1024×500) for the Play listing"
+#MISE hide=true
 # Renders android/store/icon.png (512×512) and android/store/feature-graphic.png (1024×500) for the Play listing.
 set -e
 cd "$(dirname "$0")/.."

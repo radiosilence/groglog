@@ -3,14 +3,13 @@
 actionlint = "1.7.12"
 gradle = "9.8.1"
 java = "temurin-21.0.12+8.0.LTS"
-just = "1.58.0"
 shellcheck = "0.11.0"
 uv = "0.12.19"
 xcodegen = "2.46.0"
 "cargo:cargo-ndk" = "4.1.2"
 
 [env]
-# App Store Connect API key for scripts/app-store.py and scripts/testflight.sh. Identifiers only: the key itself lives in
+# App Store Connect API key for mise-tasks/store and mise-tasks/testflight. Identifiers only: the key itself lives in
 # ~/.appstoreconnect/private_keys, and in the ASC_KEY secret on CI.
 ASC_KEY_ID = "9G3FHWD2RH"
 ASC_ISSUER_ID = "54135b80-f695-46ac-9a60-9fbd67c80da6"

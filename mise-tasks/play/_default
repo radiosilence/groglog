@@ -1,13 +1,16 @@
 #!/usr/bin/env -S uv run --quiet --script
+#MISE description="The Google Play listing and releases, from the terminal"
+#USAGE arg "[command]" default="status"
+#USAGE arg "[args]" var=#true
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["google-auth[requests]==2.58.1", "requests==2.34.2"]
 # ///
 """Google Play Console without the website.
 
-    scripts/play.py status                         what each track holds
-    scripts/play.py upload AAB TRACK [--draft]     upload a bundle and release it on internal, alpha, beta or production
-    scripts/play.py listing                        push android/store/listing.toml and its graphics to the listing
+    mise-tasks/play/_default status                         what each track holds
+    mise-tasks/play/_default upload AAB TRACK [--draft]     upload a bundle and release it on internal, alpha, beta or production
+    mise-tasks/play/_default listing                        push android/store/listing.toml and its graphics to the listing
 
 `upload` takes the release notes from CHANGELOG.md: the Unreleased section, or the newest version when there is none.
 `--draft` leaves the release as a draft to roll out by hand, which is also what happens until the app has been published
@@ -29,7 +32,7 @@ import google.auth.transport.requests
 import requests
 from google.oauth2 import service_account
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 STORE = ROOT / "android/store"
 PACKAGE = "cc.blit.groglog"
 API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}"
@@ -83,7 +86,7 @@ class Edit:
 
 def changelog_notes():
     """CHANGELOG.md's Unreleased section, or the newest version's, as plain text within Play's 500 characters."""
-    text = subprocess.run([sys.executable, ROOT / "scripts/changelog.py", "--stdout"], check=True, capture_output=True, text=True).stdout
+    text = subprocess.run([sys.executable, ROOT / "mise-tasks/changelog/_default", "--stdout"], check=True, capture_output=True, text=True).stdout
     sections = re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not sections:
         return ""

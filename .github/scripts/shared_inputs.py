@@ -3,13 +3,13 @@
 `mise.toml` and `project.yml` are each read by both apps' jobs, so a change to one says nothing on its own about which
 it can break. This prints `apple=` and `android=` (`true|false`) for the change between two commits:
 
-- mise.toml: a tool that platform's jobs install (`just`, `uv` and `xcodegen` for Apple, `cargo-ndk` for Android), or
+- mise.toml: a tool that platform's jobs install (mise, `uv` and `xcodegen` for Apple, `cargo-ndk` for Android), or
   anything outside [tools], which mise exports to every job that installs from it. The Core job does not use mise.
 - project.yml: the Android build reads MARKETING_VERSION from it and nothing else. The iOS project is generated from
   the whole file, so its path list counts every change.
 
 `Cargo.lock` needs no such question: both workspace members are in every domain that builds Rust (groglog-core links
-uniffi, whose dependencies are most of the lock). No job runs a justfile recipe, so the justfile reaches none of them.
+uniffi, whose dependencies are most of the lock). No job runs a mise-tasks/ recipe, so mise-tasks/ reaches none of them.
 
     python3 shared_inputs.py BASE HEAD
 """
@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tomllib
 
-APPLE_TOOLS = {"just", "uv", "xcodegen"}
+APPLE_TOOLS = {"uv", "xcodegen"}
 ANDROID_TOOLS = {"cargo:cargo-ndk"}
 
 

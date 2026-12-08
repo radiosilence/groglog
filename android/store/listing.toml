@@ -1,4 +1,4 @@
-# The Google Play store listing, sent by `scripts/play.py listing`. What it means and why is in docs/play-store.md.
+# The Google Play store listing, sent by `mise-tasks/play/_default listing`. What it means and why is in docs/play-store.md.
 # The limits in the comments are Play's.
 
 language = "en-GB"
@@ -8,7 +8,7 @@ contact_email = "support@groglog.io"
 contact_website = "https://groglog.io"
 
 [graphics]
-# Rendered by scripts/render-play-graphics.sh. Each phone screenshot in the folder is uploaded in name order, when
+# Rendered by mise-tasks/render-play-graphics. Each phone screenshot in the folder is uploaded in name order, when
 # there are any; Play needs at least two before the listing can be published.
 icon = "icon.png"
 feature_graphic = "feature-graphic.png"

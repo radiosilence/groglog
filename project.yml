@@ -11,7 +11,7 @@ packages:
   GRDBQuery:
     url: https://github.com/groue/GRDBQuery
     from: 0.11.0
-  # The shared Rust core, built and wrapped by scripts/core-apple.sh.
+  # The shared Rust core, built and wrapped by mise-tasks/core-apple.
   GrogLogCore:
     path: core/out/GrogLogCore
 settings:

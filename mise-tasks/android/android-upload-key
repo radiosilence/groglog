@@ -1,4 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#MISE description="Creates the Android upload key once, keeps it in 1Password and gives CI the four secrets it signs with"
+#MISE hide=true
 # Creates the Android upload key once, keeps it in 1Password and gives CI the four secrets it signs with.
 # The keystore exists on disk only while this runs. See docs/play-store.md › Signing.
 set -eu
