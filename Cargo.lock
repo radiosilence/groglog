@@ -263,7 +263,7 @@ dependencies = [
 
 [[package]]
 name = "groglog-core"
-version = "0.0.0"
+version = "1.2.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -687,7 +687,7 @@ dependencies = [
 
 [[package]]
 name = "uniffi-bindgen"
-version = "0.0.0"
+version = "1.2.5"
 dependencies = [
  "uniffi",
 ]

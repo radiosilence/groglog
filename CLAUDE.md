@@ -20,9 +20,9 @@ correct a note, edit its fragment. `mise run changelog --stdout` previews the re
 
 ## Releasing
 
-`mise run release patch|minor|major` (or an exact `X.Y.Z`) branches from main, raises `MARKETING_VERSION` in `project.yml`,
-the one place the version lives for both apps, turns the unreleased fragments into the version and opens the release
-PR; `gh workflow run release.yml` does the same from CI. Merging it is the release: CI/CD publishes the GitHub release
+`mise run release patch|minor|major` (or an exact `X.Y.Z`), the release radiosilence's repositories share from
+repo-tools, branches from main, raises the workspace version in `Cargo.toml` and `MARKETING_VERSION` in `project.yml`
+(from which Android takes its version too), turns the unreleased fragments into the version and opens the release PR; `gh workflow run release.yml` does the same from CI. Merging it is the release: CI/CD publishes the GitHub release
 with the signed APK and the changelog section as notes. A push releases when it changes `MARKETING_VERSION` to a version
 with no GitHub release yet; a release that failed is retried with `gh workflow run ci-cd.yml` on main, which releases
 the version if it is still not out. TestFlight and Play's internal track receive every push to main that changes their
