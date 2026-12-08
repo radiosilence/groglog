@@ -137,6 +137,14 @@ jobs:
           esac
 
           touches() { printf '%s\n' "$files" | grep -E "$1" | grep -qvE '\.md$'; }
+
+          # A workflow change counts for every job on main, and on a pull request
+
+          # only for the workflow lint: a full run for every CI edit buys nothing
+
+          # main's own run does not catch.
+
+          github='|^\.github/'; [ "${{ github.event_name }}" != pull_request ] || github=
           if [ "$release" = true ]; then
             echo "a release runs everything"
           elif [ "$EVENT" != "workflow_dispatch" ] && [ -n "$base" ] && files=$(git diff --name-only "$base" HEAD); then
@@ -147,17 +155,17 @@ jobs:
             eval "$(printf '%s\n' "$inputs" | sed 's/^/inputs_/')"
 
             # The shared core's own checks: what cargo compiles for groglog-core, and what decides how.
-            touches '^core/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.github/' || rust=false
+            touches '^core/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$'"$github" || rust=false
             # The iOS app: its sources, the project generated from project.yml, the core and the bindings generator
             # it links, and the scripts that build and upload it.
             if [ "$inputs_apple" != true ]; then
-              touches '^(GrogLog|GrogLogTests|GrogLogWidgets)/|^project\.yml$|^core/|^tools/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^scripts/(ci-test|core-apple|testflight)\.sh$|^\.github/' || apple=false
+              touches '^(GrogLog|GrogLogTests|GrogLogWidgets)/|^project\.yml$|^core/|^tools/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^scripts/(ci-test|core-apple|testflight)\.sh$'"$github" || apple=false
             fi
             # The Android app: its sources, the core and the bindings generator it links, and the Play upload.
             if [ "$inputs_android" != true ]; then
-              touches '^android/|^core/|^tools/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^mise-tasks/play/|^\.github/' || android=false
+              touches '^android/|^core/|^tools/|^Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^mise-tasks/play/'"$github" || android=false
             fi
-            touches '^site/|^\.github/' || site=false
+            touches '^site/'"$github" || site=false
           fi
           {
             echo "rust=$rust"
