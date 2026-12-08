@@ -1,0 +1,1 @@
+- **Egyptian and more Japanese beers.** The catalogue lists Stella (the Egyptian lager), Sakara Gold, Sakara El King at 10% and 15%, Meister Max and Luxor Classic, priced from Egyptian shop prices, and Kirin Ichiban, Orion, Yebisu and Suntory The Premium Malt's. The generic Beer on the Log grid offers a 500 ml bottle.

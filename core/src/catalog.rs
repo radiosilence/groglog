@@ -204,6 +204,7 @@ static GENERICS: &[Generic] = &[
             (VesselKind::Can, 440.0, 2.10),
             (VesselKind::Can, 500.0, 2.40),
             (VesselKind::Bottle, 330.0, 1.95),
+            (VesselKind::Bottle, 500.0, 2.60),
             (VesselKind::Bottle, 660.0, 3.15),
         ],
     },
@@ -451,7 +452,7 @@ mod tests {
     #[test]
     fn every_brand_is_listed_once_and_has_sizes() {
         let brands = catalog_brands();
-        assert_eq!(brands.len(), 1168);
+        assert_eq!(brands.len(), 1178);
         let mut keys: Vec<_> = brands.iter().map(|b| (b.name.clone(), b.category.raw())).collect();
         keys.sort();
         keys.dedup();
@@ -470,11 +471,11 @@ mod tests {
         assert!(items.iter().all(|i| (10.0..=2500.0).contains(&i.ml)));
     }
 
-    /// What a strength can plausibly be for each kind of drink: wide enough for Żywiec Porter, Wray & Nephew and a
+    /// What a strength can plausibly be for each kind of drink: wide enough for Sakara El King 15, Wray & Nephew and a
     /// 25 ml measure dropped in a glass of Monster, tight enough to catch 45% for 4.5%.
     fn band(category: CategoryKind) -> std::ops::RangeInclusive<f64> {
         match category {
-            CategoryKind::Beer | CategoryKind::Stout => 2.0..=13.0,
+            CategoryKind::Beer | CategoryKind::Stout => 2.0..=15.0,
             CategoryKind::Cider => 2.0..=9.0,
             CategoryKind::RedWine | CategoryKind::WhiteWine | CategoryKind::Rose => 8.0..=16.0,
             CategoryKind::Bubbles => 5.0..=14.0,
