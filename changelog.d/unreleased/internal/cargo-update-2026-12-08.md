@@ -1,0 +1,1 @@
+- **Cargo dependencies updated.** `cargo update` moves 4 crate(s) to their newest releases: `getrandom`, `memchr`, `r-efi`, `serde_json`.
