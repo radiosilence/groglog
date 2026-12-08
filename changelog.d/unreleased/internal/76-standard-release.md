@@ -1,0 +1,1 @@
+- **The shared release task.** `mise run release` is the one radiosilence's repositories share; the workspace version in `Cargo.toml` follows `MARKETING_VERSION`, which the release raises with it.
