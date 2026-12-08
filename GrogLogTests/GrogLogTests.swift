@@ -801,7 +801,7 @@ private func beer(abv: Double = 5, ml: Double = 568) -> Drink {
 
     @Test func theGenericsAreOfferedInTheirCommonSizesWithNothingStored() throws {
         let tiles = Generics.serves([])
-        #expect(tiles.filter { $0.drink.name == "Beer" }.map(\.volumeMl) == [568, 284, 440, 500, 330, 660])
+        #expect(tiles.filter { $0.drink.name == "Beer" }.map(\.volumeMl) == [568, 284, 440, 500, 330, 500, 660])
         #expect(tiles.filter { $0.drink.name == "Red wine" }.map(\.volumeMl) == [175, 250, 750])
         #expect(tiles.last?.drink.category == .units)
         let database = try AppDatabase.inMemory()

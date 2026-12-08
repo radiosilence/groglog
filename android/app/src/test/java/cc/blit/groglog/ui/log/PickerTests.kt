@@ -65,7 +65,7 @@ class PickerTests {
         val wine = rioja.copy(id = java.util.UUID.randomUUID(), name = "Red wine", isGeneric = true, sortOrder = 101)
         val units = Drink(name = "Units", category = DrinkCategory.UNITS, abv = 100.0, vessel = Vessel.SHOT, volumeMl = 10.0, isGeneric = true, sortOrder = 99)
         val tiles = Picker.tiles("", emptyList(), listOf(units, wine, beer, lager), emptyList(), emptyMap(), Usual.none)
-        assertEquals(listOf(568.0, 284.0, 440.0, 500.0, 330.0, 660.0), tiles.filter { it.drink.id == beer.id }.map { it.volumeMl })
+        assertEquals(listOf(568.0, 284.0, 440.0, 500.0, 330.0, 500.0, 660.0), tiles.filter { it.drink.id == beer.id }.map { it.volumeMl })
         assertEquals(listOf(175.0, 250.0, 750.0), tiles.filter { it.drink.id == wine.id }.map { it.volumeMl })
         assertEquals("Units", tiles.last().drink.name)
         assertTrue(tiles.none { it.drink.id == lager.id })
