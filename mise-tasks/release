@@ -70,7 +70,7 @@ rm -f project.yml.bak
 [ "$(grep -c "MARKETING_VERSION: $version\$" project.yml)" -ge 1 ] || { echo "project.yml was not updated" >&2; exit 1; }
 ! grep -q "MARKETING_VERSION: $current\$" project.yml
 
-mise-tasks/changelog/_default --release "$version"
+mise run changelog --release "$version"
 
 git add -A
 git commit -q -m "release: v$version"
