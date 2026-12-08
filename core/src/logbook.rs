@@ -72,7 +72,15 @@ pub struct PriceResets {
 
 /// A day's row with nothing on it.
 fn blank(number: i64) -> DayRow {
-    DayRow { number, is_alcohol_free: false, units: 0.0, kcal: 0.0, cost: 0.0, count: 0, cost_override: None }
+    DayRow {
+        number,
+        is_alcohol_free: false,
+        units: 0.0,
+        kcal: 0.0,
+        cost: 0.0,
+        count: 0,
+        cost_override: None,
+    }
 }
 
 /// A day with neither drinks, a dry mark nor a hand-set spend has no row.
@@ -102,14 +110,20 @@ pub fn logbook_retotal(existing: Option<DayRow>, day: i64, pours: Vec<PourTotals
     if !pours.is_empty() {
         row.is_alcohol_free = false;
     }
-    RetotalRow { row, delete: is_empty(&row) }
+    RetotalRow {
+        row,
+        delete: is_empty(&row),
+    }
 }
 
 /// What to do with a day's row after the app edited it directly (a dry mark or a hand-set spend): write it, or remove
 /// it if the edit left nothing on it.
 #[uniffi::export]
 pub fn logbook_day_after_edit(row: DayRow) -> RetotalRow {
-    RetotalRow { row, delete: is_empty(&row) }
+    RetotalRow {
+        row,
+        delete: is_empty(&row),
+    }
 }
 
 /// Recomputes every day after an import or when the day-end hour changes. Existing rows are rewritten in place rather
@@ -125,11 +139,22 @@ pub fn logbook_rebuild(existing: Vec<DayRow>, pours: Vec<DayPour>) -> RebuildPla
         entry.2 += pour.price;
         entry.3 += 1;
     }
-    let mut plan = RebuildPlan { updates: Vec::new(), deletes: Vec::new(), inserts: Vec::new() };
+    let mut plan = RebuildPlan {
+        updates: Vec::new(),
+        deletes: Vec::new(),
+        inserts: Vec::new(),
+    };
     for mut row in existing.iter().copied() {
-        let (units, kcal, cost, count) = totals.get(&row.number).copied().unwrap_or((0.0, 0.0, 0.0, 0));
+        let (units, kcal, cost, count) = totals
+            .get(&row.number)
+            .copied()
+            .unwrap_or((0.0, 0.0, 0.0, 0));
         set_totals(&mut row, units, kcal, cost, count);
-        if is_empty(&row) { plan.deletes.push(row.number) } else { plan.updates.push(row) }
+        if is_empty(&row) {
+            plan.deletes.push(row.number)
+        } else {
+            plan.updates.push(row)
+        }
     }
     let known: HashSet<i64> = existing.iter().map(|row| row.number).collect();
     for (number, (units, kcal, cost, count)) in totals {
@@ -150,28 +175,61 @@ pub fn logbook_abv_override(drink_abv: f64, abv: Option<f64>) -> Option<f64> {
 
 /// Whether editing a drink changes what it was logged as, so every day it appears on has to be recomputed.
 #[uniffi::export]
-pub fn logbook_drink_edit_retotals(before_abv: f64, before_category: CategoryKind, after_abv: f64, after_category: CategoryKind) -> bool {
+pub fn logbook_drink_edit_retotals(
+    before_abv: f64,
+    before_category: CategoryKind,
+    after_abv: f64,
+    after_category: CategoryKind,
+) -> bool {
     before_abv != after_abv || before_category != after_category
 }
 
 /// The catalogue price for every drink and Log tile whose price has drifted. Drinks the catalogue does not price are
 /// left alone, and logged entries keep the price recorded at the time.
 #[uniffi::export]
-pub fn logbook_price_resets(drinks: Vec<DrinkPriceIn>, favourites: Vec<FavouritePriceIn>, currency: String) -> PriceResets {
+pub fn logbook_price_resets(
+    drinks: Vec<DrinkPriceIn>,
+    favourites: Vec<FavouritePriceIn>,
+    currency: String,
+) -> PriceResets {
     let reset = |drink: &DrinkPriceIn, vessel: VesselKind, volume_ml: f64, price: f64| {
-        catalog_price(drink.name.clone(), drink.category, vessel, volume_ml, currency.clone()).filter(|listed| *listed != price)
+        catalog_price(
+            drink.name.clone(),
+            drink.category,
+            vessel,
+            volume_ml,
+            currency.clone(),
+        )
+        .filter(|listed| *listed != price)
     };
-    let by_id: HashMap<&str, &DrinkPriceIn> = drinks.iter().map(|drink| (drink.id.as_str(), drink)).collect();
+    let by_id: HashMap<&str, &DrinkPriceIn> = drinks
+        .iter()
+        .map(|drink| (drink.id.as_str(), drink))
+        .collect();
     PriceResets {
         drinks: drinks
             .iter()
-            .filter_map(|drink| reset(drink, drink.vessel, drink.volume_ml, drink.price).map(|price| PriceChange { id: drink.id.clone(), price }))
+            .filter_map(|drink| {
+                reset(drink, drink.vessel, drink.volume_ml, drink.price).map(|price| PriceChange {
+                    id: drink.id.clone(),
+                    price,
+                })
+            })
             .collect(),
         favourites: favourites
             .iter()
             .filter_map(|favourite| {
                 let drink = by_id.get(favourite.drink_id.as_str())?;
-                reset(drink, favourite.vessel, favourite.volume_ml, favourite.price).map(|price| PriceChange { id: favourite.id.clone(), price })
+                reset(
+                    drink,
+                    favourite.vessel,
+                    favourite.volume_ml,
+                    favourite.price,
+                )
+                .map(|price| PriceChange {
+                    id: favourite.id.clone(),
+                    price,
+                })
             })
             .collect(),
     }
@@ -182,58 +240,166 @@ mod tests {
     use super::*;
 
     fn pour(units: f64) -> PourTotals {
-        PourTotals { units, kcal: units * 60.0, price: units * 2.0 }
+        PourTotals {
+            units,
+            kcal: units * 60.0,
+            price: units * 2.0,
+        }
     }
 
     #[test]
     fn a_days_row_is_derived_from_its_drinks() {
         let result = logbook_retotal(None, 5, vec![pour(2.0), pour(1.5)]);
-        assert_eq!((result.row.units, result.row.kcal, result.row.cost, result.row.count), (3.5, 210.0, 7.0, 2));
+        assert_eq!(
+            (
+                result.row.units,
+                result.row.kcal,
+                result.row.cost,
+                result.row.count
+            ),
+            (3.5, 210.0, 7.0, 2)
+        );
         assert!(!result.delete);
     }
 
     #[test]
     fn logging_clears_a_dry_mark_and_an_empty_day_disappears() {
-        let dry = DayRow { is_alcohol_free: true, ..blank(5) };
-        assert!(!logbook_retotal(Some(dry), 5, vec![pour(1.0)]).row.is_alcohol_free);
+        let dry = DayRow {
+            is_alcohol_free: true,
+            ..blank(5)
+        };
+        assert!(
+            !logbook_retotal(Some(dry), 5, vec![pour(1.0)])
+                .row
+                .is_alcohol_free
+        );
         // Removing the last drink leaves a day with nothing on it.
-        let after_undo = logbook_retotal(Some(DayRow { count: 1, units: 1.0, ..blank(5) }), 5, vec![]);
+        let after_undo = logbook_retotal(
+            Some(DayRow {
+                count: 1,
+                units: 1.0,
+                ..blank(5)
+            }),
+            5,
+            vec![],
+        );
         assert!(after_undo.delete && after_undo.row.count == 0);
         // A dry mark or a hand-set spend keeps the row.
         assert!(!logbook_retotal(Some(dry), 5, vec![]).delete);
-        assert!(!logbook_retotal(Some(DayRow { cost_override: Some(9.0), ..blank(5) }), 5, vec![]).delete);
+        assert!(
+            !logbook_retotal(
+                Some(DayRow {
+                    cost_override: Some(9.0),
+                    ..blank(5)
+                }),
+                5,
+                vec![]
+            )
+            .delete
+        );
     }
 
     #[test]
     fn clearing_the_last_thing_on_a_day_removes_its_row() {
         assert!(logbook_day_after_edit(blank(5)).delete);
-        assert!(!logbook_day_after_edit(DayRow { is_alcohol_free: true, ..blank(5) }).delete);
-        assert!(!logbook_day_after_edit(DayRow { cost_override: Some(0.0), ..blank(5) }).delete);
-        assert!(!logbook_day_after_edit(DayRow { count: 1, ..blank(5) }).delete);
+        assert!(
+            !logbook_day_after_edit(DayRow {
+                is_alcohol_free: true,
+                ..blank(5)
+            })
+            .delete
+        );
+        assert!(
+            !logbook_day_after_edit(DayRow {
+                cost_override: Some(0.0),
+                ..blank(5)
+            })
+            .delete
+        );
+        assert!(
+            !logbook_day_after_edit(DayRow {
+                count: 1,
+                ..blank(5)
+            })
+            .delete
+        );
     }
 
     #[test]
     fn a_spend_on_its_own_survives_the_drinks_coming_and_going() {
-        let result = logbook_retotal(Some(DayRow { cost_override: Some(12.0), ..blank(5) }), 5, vec![pour(1.0)]);
+        let result = logbook_retotal(
+            Some(DayRow {
+                cost_override: Some(12.0),
+                ..blank(5)
+            }),
+            5,
+            vec![pour(1.0)],
+        );
         assert_eq!(result.row.cost_override, Some(12.0));
-        assert_eq!(result.row.cost, 2.0, "the sum of prices is kept alongside it");
+        assert_eq!(
+            result.row.cost, 2.0,
+            "the sum of prices is kept alongside it"
+        );
     }
 
     #[test]
     fn a_rebuild_rewrites_rows_in_place_and_adds_the_missing_ones() {
-        let stale = DayRow { units: 99.0, count: 3, ..blank(1) };
-        let dry = DayRow { is_alcohol_free: true, units: 4.0, count: 1, ..blank(2) };
-        let gone = DayRow { units: 1.0, count: 1, ..blank(3) };
+        let stale = DayRow {
+            units: 99.0,
+            count: 3,
+            ..blank(1)
+        };
+        let dry = DayRow {
+            is_alcohol_free: true,
+            units: 4.0,
+            count: 1,
+            ..blank(2)
+        };
+        let gone = DayRow {
+            units: 1.0,
+            count: 1,
+            ..blank(3)
+        };
         let pours = vec![
-            DayPour { day: 1, units: 2.0, kcal: 100.0, price: 4.0 },
-            DayPour { day: 2, units: 1.0, kcal: 50.0, price: 2.0 },
-            DayPour { day: 7, units: 3.0, kcal: 150.0, price: 6.0 },
+            DayPour {
+                day: 1,
+                units: 2.0,
+                kcal: 100.0,
+                price: 4.0,
+            },
+            DayPour {
+                day: 2,
+                units: 1.0,
+                kcal: 50.0,
+                price: 2.0,
+            },
+            DayPour {
+                day: 7,
+                units: 3.0,
+                kcal: 150.0,
+                price: 6.0,
+            },
         ];
         let plan = logbook_rebuild(vec![stale, dry, gone], pours);
         assert_eq!(plan.deletes, vec![3], "a row left with nothing is removed");
-        assert_eq!(plan.updates.iter().map(|r| (r.number, r.units, r.count)).collect::<Vec<_>>(), vec![(1, 2.0, 1), (2, 1.0, 1)]);
-        assert!(plan.updates[1].is_alcohol_free, "a rebuild does not clear a dry mark");
-        assert_eq!(plan.inserts.iter().map(|r| (r.number, r.units)).collect::<Vec<_>>(), vec![(7, 3.0)]);
+        assert_eq!(
+            plan.updates
+                .iter()
+                .map(|r| (r.number, r.units, r.count))
+                .collect::<Vec<_>>(),
+            vec![(1, 2.0, 1), (2, 1.0, 1)]
+        );
+        assert!(
+            plan.updates[1].is_alcohol_free,
+            "a rebuild does not clear a dry mark"
+        );
+        assert_eq!(
+            plan.inserts
+                .iter()
+                .map(|r| (r.number, r.units))
+                .collect::<Vec<_>>(),
+            vec![(7, 3.0)]
+        );
     }
 
     #[test]
@@ -245,22 +411,77 @@ mod tests {
 
     #[test]
     fn editing_a_drinks_strength_or_kind_retotals_its_days() {
-        assert!(logbook_drink_edit_retotals(4.0, CategoryKind::Beer, 4.5, CategoryKind::Beer));
-        assert!(logbook_drink_edit_retotals(4.0, CategoryKind::Beer, 4.0, CategoryKind::Stout));
-        assert!(!logbook_drink_edit_retotals(4.0, CategoryKind::Beer, 4.0, CategoryKind::Beer));
+        assert!(logbook_drink_edit_retotals(
+            4.0,
+            CategoryKind::Beer,
+            4.5,
+            CategoryKind::Beer
+        ));
+        assert!(logbook_drink_edit_retotals(
+            4.0,
+            CategoryKind::Beer,
+            4.0,
+            CategoryKind::Stout
+        ));
+        assert!(!logbook_drink_edit_retotals(
+            4.0,
+            CategoryKind::Beer,
+            4.0,
+            CategoryKind::Beer
+        ));
     }
 
     #[test]
     fn a_price_reset_changes_only_what_drifted_and_only_what_the_catalogue_prices() {
-        let listed = catalog_price("Beer".into(), CategoryKind::Beer, VesselKind::Pint, 568.0, "GBP".into()).expect("the generic pint is priced");
-        let drink = |id: &str, name: &str, price: f64| DrinkPriceIn { id: id.into(), name: name.into(), category: CategoryKind::Beer, vessel: VesselKind::Pint, volume_ml: 568.0, price };
-        let favourite = |id: &str, drink_id: &str, price: f64| FavouritePriceIn { id: id.into(), drink_id: drink_id.into(), vessel: VesselKind::Pint, volume_ml: 568.0, price };
+        let listed = catalog_price(
+            "Beer".into(),
+            CategoryKind::Beer,
+            VesselKind::Pint,
+            568.0,
+            "GBP".into(),
+        )
+        .expect("the generic pint is priced");
+        let drink = |id: &str, name: &str, price: f64| DrinkPriceIn {
+            id: id.into(),
+            name: name.into(),
+            category: CategoryKind::Beer,
+            vessel: VesselKind::Pint,
+            volume_ml: 568.0,
+            price,
+        };
+        let favourite = |id: &str, drink_id: &str, price: f64| FavouritePriceIn {
+            id: id.into(),
+            drink_id: drink_id.into(),
+            vessel: VesselKind::Pint,
+            volume_ml: 568.0,
+            price,
+        };
         let changes = logbook_price_resets(
-            vec![drink("drifted", "Beer", 0.0), drink("current", "Beer", listed), drink("unknown", "Not In The Catalogue", 1.0)],
-            vec![favourite("tile-drifted", "drifted", 0.0), favourite("tile-current", "current", listed), favourite("orphan", "missing", 0.0)],
+            vec![
+                drink("drifted", "Beer", 0.0),
+                drink("current", "Beer", listed),
+                drink("unknown", "Not In The Catalogue", 1.0),
+            ],
+            vec![
+                favourite("tile-drifted", "drifted", 0.0),
+                favourite("tile-current", "current", listed),
+                favourite("orphan", "missing", 0.0),
+            ],
             "GBP".into(),
         );
-        assert_eq!(changes.drinks, vec![PriceChange { id: "drifted".into(), price: listed }]);
-        assert_eq!(changes.favourites, vec![PriceChange { id: "tile-drifted".into(), price: listed }]);
+        assert_eq!(
+            changes.drinks,
+            vec![PriceChange {
+                id: "drifted".into(),
+                price: listed
+            }]
+        );
+        assert_eq!(
+            changes.favourites,
+            vec![PriceChange {
+                id: "tile-drifted".into(),
+                price: listed
+            }]
+        );
     }
 }
