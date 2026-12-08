@@ -86,7 +86,7 @@ class Edit:
 
 def changelog_notes():
     """CHANGELOG.md's Unreleased section, or the newest version's, as plain text within Play's 500 characters."""
-    text = subprocess.run([sys.executable, ROOT / "mise-tasks/changelog/_default", "--stdout"], check=True, capture_output=True, text=True).stdout
+    text = subprocess.run(["mise", "run", "-q", "changelog", "--stdout"], check=True, capture_output=True, text=True).stdout
     sections = re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not sections:
         return ""
