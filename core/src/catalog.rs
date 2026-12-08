@@ -35,18 +35,8 @@ pub(crate) struct Entry {
     serves: &'static [Serve],
 }
 
-pub(crate) const fn e(
-    name: &'static str,
-    category: CategoryKind,
-    abv: f64,
-    serves: &'static [Serve],
-) -> Entry {
-    Entry {
-        name,
-        category,
-        abv,
-        serves,
-    }
+pub(crate) const fn e(name: &'static str, category: CategoryKind, abv: f64, serves: &'static [Serve]) -> Entry {
+    Entry { name, category, abv, serves }
 }
 
 /// Drinks priced in the market where they are usually bought, one block per currency. A drink also in the main table
@@ -106,18 +96,13 @@ impl Brand {
         }
         self.markets
             .iter()
-            .find_map(|(source, serves)| {
-                rates::convert(serves_price(serves, vessel, ml), source, currency)
-            })
+            .find_map(|(source, serves)| rates::convert(serves_price(serves, vessel, ml), source, currency))
             .unwrap_or(0.0)
     }
 }
 
 fn serves_price(serves: &[Serve], vessel: VesselKind, ml: f64) -> f64 {
-    if let Some((_, price)) = serves
-        .iter()
-        .find(|(size, _)| size.vessel == vessel && size.ml == ml)
-    {
+    if let Some((_, price)) = serves.iter().find(|(size, _)| size.vessel == vessel && size.ml == ml) {
         return *price;
     }
     let nearest = serves
@@ -153,31 +138,14 @@ fn catalogue() -> &'static Catalogue {
         let pounds: (&str, &[Entry]) = ("GBP", ENTRIES);
         for (currency, entries) in std::iter::once(pounds).chain(MARKETS.iter().copied()) {
             for entry in entries {
-                let known = by_name
-                    .get(entry.name)
-                    .into_iter()
-                    .flatten()
-                    .copied()
-                    .find(|&i| brands[i].category == entry.category);
+                let known = by_name.get(entry.name).into_iter().flatten().copied().find(|&i| brands[i].category == entry.category);
                 let index = known.unwrap_or_else(|| {
-                    brands.push(Brand {
-                        name: entry.name,
-                        category: entry.category,
-                        abv: entry.abv,
-                        markets: Vec::new(),
-                    });
-                    by_name
-                        .entry(entry.name)
-                        .or_default()
-                        .push(brands.len() - 1);
+                    brands.push(Brand { name: entry.name, category: entry.category, abv: entry.abv, markets: Vec::new() });
+                    by_name.entry(entry.name).or_default().push(brands.len() - 1);
                     brands.len() - 1
                 });
                 let brand = &mut brands[index];
-                assert!(
-                    brand.abv == entry.abv,
-                    "{} is listed at two strengths",
-                    entry.name
-                );
+                assert!(brand.abv == entry.abv, "{} is listed at two strengths", entry.name);
                 match brand.markets.iter_mut().find(|(code, _)| *code == currency) {
                     Some((_, serves)) => serves.extend_from_slice(entry.serves),
                     None => brand.markets.push((currency, entry.serves.to_vec())),
@@ -185,19 +153,12 @@ fn catalogue() -> &'static Catalogue {
             }
         }
         for brand in &mut brands {
-            brand
-                .markets
-                .sort_by(|a, b| (a.0 != "GBP", a.0).cmp(&(b.0 != "GBP", b.0)));
+            brand.markets.sort_by(|a, b| (a.0 != "GBP", a.0).cmp(&(b.0 != "GBP", b.0)));
         }
         let items: Vec<Item> = brands
             .iter()
             .enumerate()
-            .flat_map(|(index, brand)| {
-                brand
-                    .sizes()
-                    .into_iter()
-                    .map(move |size| Item { brand: index, size })
-            })
+            .flat_map(|(index, brand)| brand.sizes().into_iter().map(move |size| Item { brand: index, size }))
             .collect();
         let search_keys = items
             .iter()
@@ -206,31 +167,18 @@ fn catalogue() -> &'static Catalogue {
                 fold(&format!("{} {}", brand.name, brand.category.label()))
             })
             .collect();
-        Catalogue {
-            brands,
-            by_name,
-            items,
-            search_keys,
-        }
+        Catalogue { brands, by_name, items, search_keys }
     })
 }
 
 /// Case and accents folded, so "stella" finds Stella and "kolsch" finds Kölsch.
 fn fold(text: &str) -> String {
-    text.nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .flat_map(char::to_lowercase)
-        .collect()
+    text.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase).collect()
 }
 
 fn find(name: &str, category: CategoryKind) -> Option<&'static Brand> {
     let catalogue = catalogue();
-    let index = catalogue
-        .by_name
-        .get(name)?
-        .iter()
-        .copied()
-        .find(|&i| catalogue.brands[i].category == category)?;
+    let index = catalogue.by_name.get(name)?.iter().copied().find(|&i| catalogue.brands[i].category == category)?;
     Some(&catalogue.brands[index])
 }
 
@@ -260,79 +208,26 @@ static GENERICS: &[Generic] = &[
             (VesselKind::Bottle, 660.0, 3.15),
         ],
     },
-    Generic {
-        id: 2,
-        name: "Stout",
-        category: CategoryKind::Stout,
-        serves: &[(VesselKind::Pint, 568.0, 6.30)],
-    },
-    Generic {
-        id: 3,
-        name: "Cider",
-        category: CategoryKind::Cider,
-        serves: &[
-            (VesselKind::Pint, 568.0, 6.50),
-            (VesselKind::Bottle, 500.0, 3.10),
-        ],
-    },
+    Generic { id: 2, name: "Stout", category: CategoryKind::Stout, serves: &[(VesselKind::Pint, 568.0, 6.30)] },
+    Generic { id: 3, name: "Cider", category: CategoryKind::Cider, serves: &[(VesselKind::Pint, 568.0, 6.50), (VesselKind::Bottle, 500.0, 3.10)] },
     Generic {
         id: 4,
         name: "Red wine",
         category: CategoryKind::RedWine,
-        serves: &[
-            (VesselKind::WineGlass, 175.0, 8.50),
-            (VesselKind::WineGlass, 250.0, 12.00),
-            (VesselKind::WineBottle, 750.0, 9.50),
-        ],
+        serves: &[(VesselKind::WineGlass, 175.0, 8.50), (VesselKind::WineGlass, 250.0, 12.00), (VesselKind::WineBottle, 750.0, 9.50)],
     },
     Generic {
         id: 5,
         name: "White wine",
         category: CategoryKind::WhiteWine,
-        serves: &[
-            (VesselKind::WineGlass, 175.0, 8.50),
-            (VesselKind::WineGlass, 125.0, 6.00),
-        ],
+        serves: &[(VesselKind::WineGlass, 175.0, 8.50), (VesselKind::WineGlass, 125.0, 6.00)],
     },
-    Generic {
-        id: 6,
-        name: "Rosé",
-        category: CategoryKind::Rose,
-        serves: &[(VesselKind::WineGlass, 175.0, 8.50)],
-    },
-    Generic {
-        id: 7,
-        name: "Fizz",
-        category: CategoryKind::Bubbles,
-        serves: &[
-            (VesselKind::Flute, 125.0, 8.50),
-            (VesselKind::WineBottle, 750.0, 12.50),
-        ],
-    },
-    Generic {
-        id: 8,
-        name: "Spirits",
-        category: CategoryKind::Spirit,
-        serves: &[(VesselKind::Shot, 25.0, 5.00)],
-    },
-    Generic {
-        id: 9,
-        name: "Alcopop",
-        category: CategoryKind::Alcopop,
-        serves: &[(VesselKind::Bottle, 275.0, 2.20)],
-    },
-    Generic {
-        id: 10,
-        name: "Cocktail",
-        category: CategoryKind::Cocktail,
-        serves: &[(VesselKind::Coupe, 150.0, 12.00)],
-    },
-    Generic {
-        id: 11,
-        name: "Port or sherry",
-        category: CategoryKind::Fortified,
-        serves: &[(VesselKind::WineGlass, 50.0, 5.50)],
-    },
+    Generic { id: 6, name: "Rosé", category: CategoryKind::Rose, serves: &[(VesselKind::WineGlass, 175.0, 8.50)] },
+    Generic { id: 7, name: "Fizz", category: CategoryKind::Bubbles, serves: &[(VesselKind::Flute, 125.0, 8.50), (VesselKind::WineBottle, 750.0, 12.50)] },
+    Generic { id: 8, name: "Spirits", category: CategoryKind::Spirit, serves: &[(VesselKind::Shot, 25.0, 5.00)] },
+    Generic { id: 9, name: "Alcopop", category: CategoryKind::Alcopop, serves: &[(VesselKind::Bottle, 275.0, 2.20)] },
+    Generic { id: 10, name: "Cocktail", category: CategoryKind::Cocktail, serves: &[(VesselKind::Coupe, 150.0, 12.00)] },
+    Generic { id: 11, name: "Port or sherry", category: CategoryKind::Fortified, serves: &[(VesselKind::WineGlass, 50.0, 5.50)] },
 ];
 
 fn generic_price(name: &str, vessel: VesselKind, ml: f64) -> Option<f64> {
@@ -399,18 +294,11 @@ pub struct LabelRecord {
 }
 
 fn size_record(size: &Size) -> SizeRecord {
-    SizeRecord {
-        vessel: size.vessel,
-        ml: size.ml,
-    }
+    SizeRecord { vessel: size.vessel, ml: size.ml }
 }
 
 fn serve_record((size, price): &Serve) -> ServeRecord {
-    ServeRecord {
-        vessel: size.vessel,
-        ml: size.ml,
-        price: *price,
-    }
+    ServeRecord { vessel: size.vessel, ml: size.ml, price: *price }
 }
 
 /// Every brand, in catalogue order, for the lists the apps build once.
@@ -426,10 +314,7 @@ pub fn catalog_brands() -> Vec<BrandRecord> {
             markets: brand
                 .markets
                 .iter()
-                .map(|(currency, serves)| MarketRecord {
-                    currency: currency.to_string(),
-                    serves: serves.iter().map(serve_record).collect(),
-                })
+                .map(|(currency, serves)| MarketRecord { currency: currency.to_string(), serves: serves.iter().map(serve_record).collect() })
                 .collect(),
             sizes: brand.sizes().iter().map(size_record).collect(),
         })
@@ -482,21 +367,13 @@ pub fn catalog_holds(name: String, category: CategoryKind, abv: f64) -> bool {
 /// The sizes a drink of this name and kind is listed in, or none for a drink the catalogue does not know.
 #[uniffi::export]
 pub fn catalog_sizes(name: String, category: CategoryKind) -> Vec<SizeRecord> {
-    find(&name, category)
-        .map(|brand| brand.sizes().iter().map(size_record).collect())
-        .unwrap_or_default()
+    find(&name, category).map(|brand| brand.sizes().iter().map(size_record).collect()).unwrap_or_default()
 }
 
 /// The normal price of a drink of this name in this size: a brand's own price, else a generic's starting price. None
 /// when unknown, so callers can distinguish unpriced from free.
 #[uniffi::export]
-pub fn catalog_price(
-    name: String,
-    category: CategoryKind,
-    vessel: VesselKind,
-    ml: f64,
-    currency: String,
-) -> Option<f64> {
+pub fn catalog_price(name: String, category: CategoryKind, vessel: VesselKind, ml: f64, currency: String) -> Option<f64> {
     if let Some(brand) = find(&name, category) {
         let found = brand.price(vessel, ml, &currency);
         return (found > 0.0).then_some(found);
@@ -506,13 +383,7 @@ pub fn catalog_price(
 
 /// A known brand's price in a size and currency, zero when the brand or the currency is unknown.
 #[uniffi::export]
-pub fn catalog_brand_price(
-    name: String,
-    category: CategoryKind,
-    vessel: VesselKind,
-    ml: f64,
-    currency: String,
-) -> f64 {
+pub fn catalog_brand_price(name: String, category: CategoryKind, vessel: VesselKind, ml: f64, currency: String) -> f64 {
     find(&name, category).map_or(0.0, |brand| brand.price(vessel, ml, &currency))
 }
 
@@ -540,11 +411,7 @@ pub fn catalog_generics() -> Vec<GenericRecord> {
             serves: generic
                 .serves
                 .iter()
-                .map(|(vessel, ml, price)| ServeRecord {
-                    vessel: *vessel,
-                    ml: *ml,
-                    price: *price,
-                })
+                .map(|(vessel, ml, price)| ServeRecord { vessel: *vessel, ml: *ml, price: *price })
                 .collect(),
         })
         .collect()
@@ -561,10 +428,7 @@ pub fn catalog_generic_price(name: String, vessel: VesselKind, ml: f64) -> Optio
 pub fn catalog_category_labels() -> Vec<LabelRecord> {
     CategoryKind::ALL
         .iter()
-        .map(|category| LabelRecord {
-            category: *category,
-            label: category.label().to_string(),
-        })
+        .map(|category| LabelRecord { category: *category, label: category.label().to_string() })
         .collect()
 }
 
@@ -582,29 +446,18 @@ mod tests {
     }
 
     fn price(name: &str, category: &str, vessel_raw: &str, ml: f64) -> Option<f64> {
-        catalog_price(
-            name.into(),
-            kind(category),
-            vessel(vessel_raw),
-            ml,
-            "GBP".into(),
-        )
+        catalog_price(name.into(), kind(category), vessel(vessel_raw), ml, "GBP".into())
     }
 
     #[test]
     fn every_brand_is_listed_once_and_has_sizes() {
         let brands = catalog_brands();
         assert_eq!(brands.len(), 1178);
-        let mut keys: Vec<_> = brands
-            .iter()
-            .map(|b| (b.name.clone(), b.category.raw()))
-            .collect();
+        let mut keys: Vec<_> = brands.iter().map(|b| (b.name.clone(), b.category.raw())).collect();
         keys.sort();
         keys.dedup();
         assert_eq!(keys.len(), brands.len());
-        assert!(brands.iter().all(|b| !b.markets.is_empty()
-            && b.markets.iter().all(|m| !m.serves.is_empty())
-            && !b.sizes.is_empty()));
+        assert!(brands.iter().all(|b| !b.markets.is_empty() && b.markets.iter().all(|m| !m.serves.is_empty()) && !b.sizes.is_empty()));
         let names: std::collections::HashSet<_> = brands.iter().map(|b| &b.name).collect();
         assert_eq!(names.len(), brands.len(), "a name is used in two kinds");
     }
@@ -612,10 +465,7 @@ mod tests {
     #[test]
     fn every_item_is_unique_and_plausible() {
         let items = catalog_items();
-        let ids: std::collections::HashSet<_> = items
-            .iter()
-            .map(|i| format!("{}|{}|{}", i.name, i.vessel.raw(), i.ml as i64))
-            .collect();
+        let ids: std::collections::HashSet<_> = items.iter().map(|i| format!("{}|{}|{}", i.name, i.vessel.raw(), i.ml as i64)).collect();
         assert_eq!(ids.len(), items.len());
         // The ceiling is a white cider bottle, the one serve that isn't a glassful.
         assert!(items.iter().all(|i| (10.0..=2500.0).contains(&i.ml)));
@@ -641,24 +491,14 @@ mod tests {
     #[test]
     fn strengths_are_plausible_for_their_kind() {
         for brand in catalog_brands() {
-            assert!(
-                band(brand.category).contains(&brand.abv),
-                "{} at {}%",
-                brand.name,
-                brand.abv
-            );
+            assert!(band(brand.category).contains(&brand.abv), "{} at {}%", brand.name, brand.abv);
         }
     }
 
     #[test]
     fn search_ignores_case_and_accents_and_matches_kinds() {
         let items = catalog_items();
-        let names = |query: &str| -> Vec<String> {
-            catalog_search(query.into())
-                .into_iter()
-                .map(|i| items[i as usize].name.clone())
-                .collect()
-        };
+        let names = |query: &str| -> Vec<String> { catalog_search(query.into()).into_iter().map(|i| items[i as usize].name.clone()).collect() };
         assert!(names("stella").contains(&"Stella Artois".to_string()));
         assert_eq!(names("STELLA"), names("stella"));
         assert_eq!(names("  stella  "), names("stella"));
@@ -667,56 +507,25 @@ mod tests {
         assert!(catalog_search("   ".into()).is_empty());
         assert!(catalog_search("".into()).is_empty());
         assert!(catalog_search("zzzzzz".into()).is_empty());
-        let reds: Vec<_> = catalog_search("Red wine".into())
-            .into_iter()
-            .map(|i| items[i as usize].category)
-            .collect();
+        let reds: Vec<_> = catalog_search("Red wine".into()).into_iter().map(|i| items[i as usize].category).collect();
         assert!(!reds.is_empty() && reds.iter().all(|c| *c == CategoryKind::RedWine));
     }
 
     #[test]
     fn a_brand_is_held_only_while_name_kind_and_strength_match() {
-        let stella = catalog_brands()
-            .into_iter()
-            .find(|b| b.name == "Stella Artois")
-            .unwrap();
-        assert!(catalog_holds(
-            stella.name.clone(),
-            stella.category,
-            stella.abv
-        ));
-        assert!(!catalog_holds(
-            stella.name.clone(),
-            stella.category,
-            stella.abv + 0.1
-        ));
-        assert!(!catalog_holds(
-            format!("{} (the good one)", stella.name),
-            stella.category,
-            stella.abv
-        ));
-        assert!(!catalog_holds(
-            "Dave's shed cider".into(),
-            CategoryKind::Cider,
-            7.0
-        ));
-        assert!(
-            !catalog_holds("Beer".into(), CategoryKind::Beer, 4.0),
-            "a generic is the user's own, not the catalogue's"
-        );
-        assert!(
-            !catalog_holds("Stella Artois".into(), CategoryKind::Cider, stella.abv),
-            "a brand is held under its own kind"
-        );
+        let stella = catalog_brands().into_iter().find(|b| b.name == "Stella Artois").unwrap();
+        assert!(catalog_holds(stella.name.clone(), stella.category, stella.abv));
+        assert!(!catalog_holds(stella.name.clone(), stella.category, stella.abv + 0.1));
+        assert!(!catalog_holds(format!("{} (the good one)", stella.name), stella.category, stella.abv));
+        assert!(!catalog_holds("Dave's shed cider".into(), CategoryKind::Cider, 7.0));
+        assert!(!catalog_holds("Beer".into(), CategoryKind::Beer, 4.0), "a generic is the user's own, not the catalogue's");
+        assert!(!catalog_holds("Stella Artois".into(), CategoryKind::Cider, stella.abv), "a brand is held under its own kind");
     }
 
     #[test]
     fn prices_come_from_the_brand_then_the_generic_and_unknowns_are_none() {
         assert!(price("Stella Artois", "beer", "pint", 568.0).unwrap() > 0.0);
-        assert_ne!(
-            price("Stella Artois", "beer", "pint", 568.0),
-            price("Beer", "beer", "pint", 568.0)
-        );
+        assert_ne!(price("Stella Artois", "beer", "pint", 568.0), price("Beer", "beer", "pint", 568.0));
         assert!(price("Beer", "beer", "pint", 568.0).unwrap() > 0.0);
         assert!(price("Beer", "beer", "can", 440.0).unwrap() > 0.0);
         assert!(price("Red wine", "redWine", "wineGlass", 175.0).unwrap() > 0.0);
@@ -726,59 +535,20 @@ mod tests {
 
     #[test]
     fn an_unlisted_size_scales_from_the_nearest_serve_of_the_same_vessel() {
-        let bottle = |ml| {
-            catalog_brand_price(
-                "Asahi Super Dry".into(),
-                CategoryKind::Beer,
-                VesselKind::Bottle,
-                ml,
-                "GBP".into(),
-            )
-        };
+        let bottle = |ml| catalog_brand_price("Asahi Super Dry".into(), CategoryKind::Beer, VesselKind::Bottle, ml, "GBP".into());
         assert!((bottle(660.0) - bottle(330.0) * 2.0).abs() < 1e-9);
         assert!(bottle(440.0) > bottle(330.0) && bottle(440.0) < bottle(660.0));
-        let pint = catalog_brand_price(
-            "Asahi Super Dry".into(),
-            CategoryKind::Beer,
-            VesselKind::Pint,
-            568.0,
-            "GBP".into(),
-        );
+        let pint = catalog_brand_price("Asahi Super Dry".into(), CategoryKind::Beer, VesselKind::Pint, 568.0, "GBP".into());
         assert!(pint > bottle(330.0));
-        assert!(
-            catalog_brand_price(
-                "Asahi Super Dry".into(),
-                CategoryKind::Beer,
-                VesselKind::Can,
-                440.0,
-                "GBP".into()
-            ) > 0.0
-        );
+        assert!(catalog_brand_price("Asahi Super Dry".into(), CategoryKind::Beer, VesselKind::Can, 440.0, "GBP".into()) > 0.0);
     }
 
     #[test]
     fn another_currency_converts_and_an_unknown_one_prices_at_nothing() {
-        let in_ = |currency: &str| {
-            catalog_brand_price(
-                "Asahi Super Dry".into(),
-                CategoryKind::Beer,
-                VesselKind::Pint,
-                568.0,
-                currency.into(),
-            )
-        };
+        let in_ = |currency: &str| catalog_brand_price("Asahi Super Dry".into(), CategoryKind::Beer, VesselKind::Pint, 568.0, currency.into());
         assert!((in_("EUR") - in_("GBP") * 1.16218).abs() < 1e-9);
         assert_eq!(in_("XXX"), 0.0);
-        assert_eq!(
-            catalog_brand_price(
-                "Nope".into(),
-                CategoryKind::Beer,
-                VesselKind::Pint,
-                568.0,
-                "GBP".into()
-            ),
-            0.0
-        );
+        assert_eq!(catalog_brand_price("Nope".into(), CategoryKind::Beer, VesselKind::Pint, 568.0, "GBP".into()), 0.0);
     }
 
     #[test]
@@ -789,15 +559,8 @@ mod tests {
         assert_eq!(ids.len(), 11);
         assert!(!ids.contains(&catalog_units_id()));
         assert_eq!(generics[0].id, "67726F67-0000-4000-8000-000000000001");
-        assert!(
-            generics
-                .iter()
-                .all(|g| !g.serves.is_empty() && g.serves.iter().all(|s| s.price > 0.0))
-        );
-        assert_eq!(
-            catalog_sizes("Stella Artois".into(), CategoryKind::Beer).len(),
-            4
-        );
+        assert!(generics.iter().all(|g| !g.serves.is_empty() && g.serves.iter().all(|s| s.price > 0.0)));
+        assert_eq!(catalog_sizes("Stella Artois".into(), CategoryKind::Beer).len(), 4);
         assert!(catalog_sizes("Nope".into(), CategoryKind::Beer).is_empty());
     }
 
@@ -805,11 +568,7 @@ mod tests {
     fn labels_cover_every_kind() {
         let labels = catalog_category_labels();
         assert_eq!(labels.len(), 12);
-        assert!(
-            labels
-                .iter()
-                .any(|l| l.category == CategoryKind::RedWine && l.label == "Red wine")
-        );
+        assert!(labels.iter().any(|l| l.category == CategoryKind::RedWine && l.label == "Red wine"));
     }
 
     /// A drink at £0.00 looks free rather than broken, and silently flattens the spend charts.
@@ -817,40 +576,16 @@ mod tests {
     fn every_size_of_every_brand_costs_something() {
         for brand in catalog_brands() {
             for serve in brand.markets.iter().flat_map(|m| &m.serves) {
-                assert!(
-                    serve.price > 0.0,
-                    "{} {:?} {}",
-                    brand.name,
-                    serve.vessel,
-                    serve.ml
-                );
+                assert!(serve.price > 0.0, "{} {:?} {}", brand.name, serve.vessel, serve.ml);
             }
         }
     }
 
     #[test]
     fn a_price_in_the_markets_own_currency_is_the_listed_one() {
-        let asahi = catalog_brands()
-            .into_iter()
-            .find(|b| b.name == "Asahi Super Dry")
-            .unwrap();
-        let listed = asahi
-            .markets
-            .iter()
-            .find(|m| m.currency == "GBP")
-            .unwrap()
-            .serves
-            .iter()
-            .find(|s| s.vessel == VesselKind::Pint)
-            .unwrap()
-            .price;
-        let pounds = catalog_brand_price(
-            asahi.name.clone(),
-            asahi.category,
-            VesselKind::Pint,
-            568.0,
-            "GBP".into(),
-        );
+        let asahi = catalog_brands().into_iter().find(|b| b.name == "Asahi Super Dry").unwrap();
+        let listed = asahi.markets.iter().find(|m| m.currency == "GBP").unwrap().serves.iter().find(|s| s.vessel == VesselKind::Pint).unwrap().price;
+        let pounds = catalog_brand_price(asahi.name.clone(), asahi.category, VesselKind::Pint, 568.0, "GBP".into());
         assert_eq!(pounds, listed);
     }
 
@@ -858,10 +593,7 @@ mod tests {
     #[test]
     fn no_two_brands_share_a_name_and_kind() {
         let brands = catalog_brands();
-        let keys: std::collections::HashSet<_> = brands
-            .iter()
-            .map(|b| (b.name.clone(), b.category))
-            .collect();
+        let keys: std::collections::HashSet<_> = brands.iter().map(|b| (b.name.clone(), b.category)).collect();
         assert_eq!(keys.len(), brands.len());
     }
 
@@ -885,17 +617,8 @@ mod tests {
         assert_eq!(brands.len(), expected.len());
         for (brand, want) in brands.iter().zip(expected) {
             assert_eq!(brand.name, want["name"].as_str().unwrap());
-            assert_eq!(
-                brand.category.raw(),
-                want["category"].as_str().unwrap(),
-                "{}",
-                brand.name
-            );
-            assert!(
-                close(brand.abv, want["abv"].as_f64().unwrap()),
-                "{}",
-                brand.name
-            );
+            assert_eq!(brand.category.raw(), want["category"].as_str().unwrap(), "{}", brand.name);
+            assert!(close(brand.abv, want["abv"].as_f64().unwrap()), "{}", brand.name);
             let markets = want["markets"].as_array().unwrap();
             assert_eq!(brand.markets.len(), markets.len(), "{}", brand.name);
             for (market, want) in brand.markets.iter().zip(markets) {
@@ -903,22 +626,9 @@ mod tests {
                 let serves = want["serves"].as_array().unwrap();
                 assert_eq!(market.serves.len(), serves.len(), "{}", brand.name);
                 for (serve, want) in market.serves.iter().zip(serves) {
-                    assert_eq!(
-                        serve.vessel.raw(),
-                        want["vessel"].as_str().unwrap(),
-                        "{}",
-                        brand.name
-                    );
-                    assert!(
-                        close(serve.ml, want["ml"].as_f64().unwrap()),
-                        "{}",
-                        brand.name
-                    );
-                    assert!(
-                        close(serve.price, want["price"].as_f64().unwrap()),
-                        "{}",
-                        brand.name
-                    );
+                    assert_eq!(serve.vessel.raw(), want["vessel"].as_str().unwrap(), "{}", brand.name);
+                    assert!(close(serve.ml, want["ml"].as_f64().unwrap()), "{}", brand.name);
+                    assert!(close(serve.price, want["price"].as_f64().unwrap()), "{}", brand.name);
                 }
             }
             let sizes = want["sizes"].as_array().unwrap();
@@ -949,19 +659,12 @@ mod tests {
         let items = catalog_items();
         for search in golden["searches"].as_array().unwrap() {
             let query = search["query"].as_str().unwrap();
-            let got: Vec<_> = catalog_search(query.into())
-                .into_iter()
-                .map(|i| &items[i as usize])
-                .collect();
+            let got: Vec<_> = catalog_search(query.into()).into_iter().map(|i| &items[i as usize]).collect();
             let want = search["items"].as_array().unwrap();
             assert_eq!(got.len(), want.len(), "{query:?}");
             for (item, want) in got.iter().zip(want) {
                 let parts: Vec<_> = want.as_str().unwrap().split('|').collect();
-                assert_eq!(
-                    (item.name.as_str(), item.category.raw(), item.vessel.raw()),
-                    (parts[0], parts[1], parts[2]),
-                    "{query:?}"
-                );
+                assert_eq!((item.name.as_str(), item.category.raw(), item.vessel.raw()), (parts[0], parts[1], parts[2]), "{query:?}");
                 assert_eq!(item.ml as i64, parts[3].parse::<i64>().unwrap());
                 assert!(close(item.abv, parts[4].parse().unwrap()));
             }
@@ -969,31 +672,19 @@ mod tests {
         for generic in golden["generics"].as_array().unwrap() {
             let name = generic["name"].as_str().unwrap();
             for probe in generic["prices"].as_array().unwrap() {
-                let got = generic_price(
-                    name,
-                    vessel(probe["vessel"].as_str().unwrap()),
-                    probe["ml"].as_f64().unwrap(),
-                );
+                let got = generic_price(name, vessel(probe["vessel"].as_str().unwrap()), probe["ml"].as_f64().unwrap());
                 match probe["price"].as_f64() {
                     Some(want) => assert!(close(got.unwrap_or(f64::NAN), want), "{name} {probe}"),
                     None => assert_eq!(got, None, "{name} {probe}"),
                 }
             }
         }
-        let labels: Vec<_> = catalog_category_labels()
-            .into_iter()
-            .map(|l| (l.category.raw().to_string(), l.label))
-            .collect();
+        let labels: Vec<_> = catalog_category_labels().into_iter().map(|l| (l.category.raw().to_string(), l.label)).collect();
         let want: Vec<_> = golden["labels"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|l| {
-                (
-                    l[0].as_str().unwrap().to_string(),
-                    l[1].as_str().unwrap().to_string(),
-                )
-            })
+            .map(|l| (l[0].as_str().unwrap().to_string(), l[1].as_str().unwrap().to_string()))
             .collect();
         for pair in &want {
             assert!(labels.contains(pair), "{pair:?}");
@@ -1006,12 +697,7 @@ mod tests {
         let golden = golden();
         let rates = &golden["rates"];
         assert_eq!(rates_as_of(), rates["asOf"].as_str().unwrap());
-        let currencies: Vec<_> = rates["currencies"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|c| c.as_str().unwrap().to_string())
-            .collect();
+        let currencies: Vec<_> = rates["currencies"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_string()).collect();
         assert_eq!(rates_currencies(), currencies);
         let per_pound = rates_per_pound();
         for pair in rates["perPound"].as_array().unwrap() {
@@ -1019,17 +705,8 @@ mod tests {
             let rate = per_pound.iter().find(|r| r.currency == code).unwrap();
             assert!(close(rate.per_pound, pair[1].as_f64().unwrap()), "{code}");
         }
-        for (code, want) in currencies
-            .iter()
-            .zip(rates["converted"].as_array().unwrap())
-        {
-            assert!(
-                close(
-                    rates_convert(12.5, "GBP".into(), code.clone()).unwrap(),
-                    want.as_f64().unwrap()
-                ),
-                "{code}"
-            );
+        for (code, want) in currencies.iter().zip(rates["converted"].as_array().unwrap()) {
+            assert!(close(rates_convert(12.5, "GBP".into(), code.clone()).unwrap(), want.as_f64().unwrap()), "{code}");
         }
         assert_eq!(rates_convert(1.0, "GBP".into(), "XXX".into()), None);
     }

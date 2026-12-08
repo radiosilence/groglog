@@ -54,9 +54,7 @@ impl CategoryKind {
     }
 
     pub(crate) fn parse(raw: &str) -> Option<CategoryKind> {
-        CategoryKind::ALL
-            .into_iter()
-            .find(|category| category.raw() == raw)
+        CategoryKind::ALL.into_iter().find(|category| category.raw() == raw)
     }
 
     /// What the apps show for the kind, which search also matches.
@@ -82,10 +80,7 @@ impl CategoryKind {
         match self {
             CategoryKind::Beer | CategoryKind::Stout => 4.0,
             CategoryKind::Cider => 4.5,
-            CategoryKind::RedWine
-            | CategoryKind::WhiteWine
-            | CategoryKind::Rose
-            | CategoryKind::Bubbles => 12.0,
+            CategoryKind::RedWine | CategoryKind::WhiteWine | CategoryKind::Rose | CategoryKind::Bubbles => 12.0,
             CategoryKind::Spirit => 40.0,
             CategoryKind::Alcopop => 5.0,
             CategoryKind::Cocktail => 15.0,
@@ -97,10 +92,7 @@ impl CategoryKind {
     pub(crate) fn default_vessel(self) -> VesselKind {
         match self {
             CategoryKind::Beer | CategoryKind::Stout | CategoryKind::Cider => VesselKind::Pint,
-            CategoryKind::RedWine
-            | CategoryKind::WhiteWine
-            | CategoryKind::Rose
-            | CategoryKind::Fortified => VesselKind::WineGlass,
+            CategoryKind::RedWine | CategoryKind::WhiteWine | CategoryKind::Rose | CategoryKind::Fortified => VesselKind::WineGlass,
             CategoryKind::Bubbles => VesselKind::Flute,
             CategoryKind::Alcopop => VesselKind::Bottle,
             CategoryKind::Cocktail => VesselKind::Coupe,
@@ -153,9 +145,7 @@ impl VesselKind {
     }
 
     pub(crate) fn parse(raw: &str) -> Option<VesselKind> {
-        VesselKind::ALL
-            .into_iter()
-            .find(|vessel| vessel.raw() == raw)
+        VesselKind::ALL.into_iter().find(|vessel| vessel.raw() == raw)
     }
 }
 
@@ -170,9 +160,7 @@ macro_rules! by_stored_name {
         impl<'de> Deserialize<'de> for $kind {
             fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
                 let text = String::deserialize(deserializer)?;
-                $kind::parse(&text).ok_or_else(|| {
-                    D::Error::custom(format!(concat!("unknown ", $what, " {}"), text))
-                })
+                $kind::parse(&text).ok_or_else(|| D::Error::custom(format!(concat!("unknown ", $what, " {}"), text)))
             }
         }
     };
@@ -207,32 +195,14 @@ mod tests {
         for vessel in VesselKind::ALL {
             assert_eq!(VesselKind::parse(vessel.raw()), Some(vessel));
         }
-        assert_eq!(
-            (
-                CategoryKind::RedWine.default_vessel(),
-                CategoryKind::Fortified.default_abv()
-            ),
-            (VesselKind::WineGlass, 20.0)
-        );
-        assert_eq!(
-            (
-                CategoryKind::Units.default_vessel(),
-                CategoryKind::Units.default_abv()
-            ),
-            (VesselKind::Shot, 100.0)
-        );
+        assert_eq!((CategoryKind::RedWine.default_vessel(), CategoryKind::Fortified.default_abv()), (VesselKind::WineGlass, 20.0));
+        assert_eq!((CategoryKind::Units.default_vessel(), CategoryKind::Units.default_abv()), (VesselKind::Shot, 100.0));
     }
 
     #[test]
     fn stored_names_are_what_serde_reads_and_writes() {
-        assert_eq!(
-            serde_json::to_string(&CategoryKind::RedWine).unwrap(),
-            r#""redWine""#
-        );
-        assert_eq!(
-            serde_json::from_str::<VesselKind>(r#""wineGlass""#).unwrap(),
-            VesselKind::WineGlass
-        );
+        assert_eq!(serde_json::to_string(&CategoryKind::RedWine).unwrap(), r#""redWine""#);
+        assert_eq!(serde_json::from_str::<VesselKind>(r#""wineGlass""#).unwrap(), VesselKind::WineGlass);
         assert!(serde_json::from_str::<CategoryKind>(r#""mead""#).is_err());
     }
 }

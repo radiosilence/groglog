@@ -41,10 +41,7 @@ pub(crate) static PER_POUND: &[(&str, f64)] = &[
 ];
 
 pub(crate) fn per_pound(currency: &str) -> Option<f64> {
-    PER_POUND
-        .iter()
-        .find(|(code, _)| *code == currency)
-        .map(|(_, rate)| *rate)
+    PER_POUND.iter().find(|(code, _)| *code == currency).map(|(_, rate)| *rate)
 }
 
 pub(crate) fn convert(amount: f64, from: &str, to: &str) -> Option<f64> {
@@ -57,11 +54,7 @@ pub(crate) fn convert(amount: f64, from: &str, to: &str) -> Option<f64> {
 /// The currencies on offer: pounds, euros and dollars, then the rest by code.
 pub(crate) fn currencies() -> Vec<&'static str> {
     let first = ["GBP", "EUR", "USD"];
-    let mut rest: Vec<&str> = PER_POUND
-        .iter()
-        .map(|(code, _)| *code)
-        .filter(|code| !first.contains(code))
-        .collect();
+    let mut rest: Vec<&str> = PER_POUND.iter().map(|(code, _)| *code).filter(|code| !first.contains(code)).collect();
     rest.sort_unstable();
     first.into_iter().chain(rest).collect()
 }
@@ -80,13 +73,7 @@ pub struct RateRecord {
 /// Every currency with what a pound buys, in the order the table gives them.
 #[uniffi::export]
 pub fn rates_per_pound() -> Vec<RateRecord> {
-    PER_POUND
-        .iter()
-        .map(|(currency, per_pound)| RateRecord {
-            currency: currency.to_string(),
-            per_pound: *per_pound,
-        })
-        .collect()
+    PER_POUND.iter().map(|(currency, per_pound)| RateRecord { currency: currency.to_string(), per_pound: *per_pound }).collect()
 }
 
 #[uniffi::export]
