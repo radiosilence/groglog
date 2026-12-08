@@ -2,7 +2,7 @@
 #MISE description="App Store screenshots: the 6.9-inch size App Store Connect requires for an iPhone app, from the demo data, with"
 #MISE hide=true
 # App Store screenshots: the 6.9-inch size App Store Connect requires for an iPhone app, from the demo data, with
-# Apple's clean status bar. Usage: mise-tasks/store-screenshots <out-dir> [light|dark]
+# Apple's clean status bar. Usage: mise run store-screenshots <out-dir> [light|dark]
 #
 # The website uses the same images, so the listing and the site show the same build.
 set -eu

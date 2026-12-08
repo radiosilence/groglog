@@ -8,9 +8,9 @@
 # ///
 """Google Play Console without the website.
 
-    mise-tasks/play/_default status                         what each track holds
-    mise-tasks/play/_default upload AAB TRACK [--draft]     upload a bundle and release it on internal, alpha, beta or production
-    mise-tasks/play/_default listing                        push android/store/listing.toml and its graphics to the listing
+    mise run play status                         what each track holds
+    mise run play upload AAB TRACK [--draft]     upload a bundle and release it on internal, alpha, beta or production
+    mise run play listing                        push android/store/listing.toml and its graphics to the listing
 
 `upload` takes the release notes from CHANGELOG.md: the Unreleased section, or the newest version when there is none.
 `--draft` leaves the release as a draft to roll out by hand, which is also what happens until the app has been published

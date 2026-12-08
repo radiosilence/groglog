@@ -6,6 +6,6 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
 swiftc -parse-as-library -O -o "$OUT/render-play-graphics" \
-  GrogLog/Model/Units.swift GrogLog/Views/Shared/DrinkGlyph.swift scripts/render-play-graphics.swift
+  GrogLog/Model/Units.swift GrogLog/Views/Shared/DrinkGlyph.swift tools/render/render-play-graphics.swift
 "$OUT/render-play-graphics" android/store
 rm -rf "$OUT"

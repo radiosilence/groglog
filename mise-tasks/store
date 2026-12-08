@@ -8,13 +8,13 @@
 # ///
 """App Store Connect without the website.
 
-    mise-tasks/store status              what the listing, builds and review are doing
-    mise-tasks/store listing             push docs/app-store.md to the listing
-    mise-tasks/store screenshots         retake the screenshots and replace the listing's set
-    mise-tasks/store submit              attach this version's newest build and submit it for review
-    mise-tasks/store withdraw            take the version out of review, to submit a newer build of it
-    mise-tasks/store whats-new BUILD     set a TestFlight build's What to Test from CHANGELOG.md
-    mise-tasks/store review-attachment FILE   attach a file for App Review, such as a screen recording
+    mise run store status              what the listing, builds and review are doing
+    mise run store listing             push docs/app-store.md to the listing
+    mise run store screenshots         retake the screenshots and replace the listing's set
+    mise run store submit              attach this version's newest build and submit it for review
+    mise run store withdraw            take the version out of review, to submit a newer build of it
+    mise run store whats-new BUILD     set a TestFlight build's What to Test from CHANGELOG.md
+    mise run store review-attachment FILE   attach a file for App Review, such as a screen recording
 
 The version is MARKETING_VERSION in project.yml; `listing` and `submit` create it in App Store Connect when it doesn't
 exist yet. App Privacy, trader status and agreements have no API and are managed on the website.
