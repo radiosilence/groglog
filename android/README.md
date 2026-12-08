@@ -6,9 +6,9 @@ A native port of the iOS app. The decisions in the [main README](../README.md) h
 
 ```sh
 mise install          # Java 21, Gradle
-just android-build    # assembleDebug
-just android-test     # JVM unit tests under Robolectric
-just android-install  # onto the connected device or emulator
+mise run android:build    # assembleDebug
+mise run android:test     # JVM unit tests under Robolectric
+mise run android:install  # onto the connected device or emulator
 ```
 
 `ANDROID_HOME` defaults to Homebrew's `android-commandlinetools`; set it to use another SDK, which needs `platforms;android-37.0`. Robolectric has no Android 17 sandbox yet, so the tests run against Android 16 (`app/src/test/resources/robolectric.properties`).

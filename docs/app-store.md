@@ -1,6 +1,6 @@
 # App Store listing
 
-What App Store Connect asks for, kept here so a change to the listing is reviewed like any other. `just store listing`
+What App Store Connect asks for, kept here so a change to the listing is reviewed like any other. `mise run store listing`
 sends it to App Store Connect; the limits in brackets are Apple's.
 
 ## App information
@@ -114,5 +114,5 @@ medical advice, and advise anyone dependent on alcohol to speak to a doctor befo
 
 ## Screenshots
 
-`scripts/store-screenshots.sh <dir>` produces the 6.9-inch set App Store Connect requires for an iPhone app, from the
+`mise run store-screenshots <dir>` produces the 6.9-inch set App Store Connect requires for an iPhone app, from the
 demo data with Apple's standard status bar. The same images are on the website.

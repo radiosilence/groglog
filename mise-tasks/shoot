@@ -1,5 +1,7 @@
-#!/bin/sh
-# Builds, launches with demo data and screenshots each tab. Usage: scripts/shoot.sh <out-dir> [light|dark]
+#!/usr/bin/env bash
+#MISE description="Builds, launches with demo data and screenshots each tab"
+#MISE hide=true
+# Builds, launches with demo data and screenshots each tab. Usage: mise-tasks/shoot <out-dir> [light|dark]
 set -e
 OUT=${1:?out dir}; APPEARANCE=${2:-light}
 SIM=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)

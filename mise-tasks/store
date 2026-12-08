@@ -1,17 +1,20 @@
 #!/usr/bin/env -S uv run --quiet --script
+#MISE description="The App Store listing, builds and review, from the terminal"
+#USAGE arg "[command]" default="status"
+#USAGE arg "[args]" var=#true
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["pyjwt[crypto]==2.15.1", "cryptography==50.0.2", "requests==2.34.2"]
 # ///
 """App Store Connect without the website.
 
-    scripts/app-store.py status              what the listing, builds and review are doing
-    scripts/app-store.py listing             push docs/app-store.md to the listing
-    scripts/app-store.py screenshots         retake the screenshots and replace the listing's set
-    scripts/app-store.py submit              attach this version's newest build and submit it for review
-    scripts/app-store.py withdraw            take the version out of review, to submit a newer build of it
-    scripts/app-store.py whats-new BUILD     set a TestFlight build's What to Test from CHANGELOG.md
-    scripts/app-store.py review-attachment FILE   attach a file for App Review, such as a screen recording
+    mise run store status              what the listing, builds and review are doing
+    mise run store listing             push docs/app-store.md to the listing
+    mise run store screenshots         retake the screenshots and replace the listing's set
+    mise run store submit              attach this version's newest build and submit it for review
+    mise run store withdraw            take the version out of review, to submit a newer build of it
+    mise run store whats-new BUILD     set a TestFlight build's What to Test from CHANGELOG.md
+    mise run store review-attachment FILE   attach a file for App Review, such as a screen recording
 
 The version is MARKETING_VERSION in project.yml; `listing` and `submit` create it in App Store Connect when it doesn't
 exist yet. App Privacy, trader status and agreements have no API and are managed on the website.
@@ -32,7 +35,7 @@ import time
 import jwt
 import requests
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 BUNDLE_ID = "cc.blit.groglog"
 API = "https://api.appstoreconnect.apple.com"
 # 6.9-inch iPhone: the one size App Store Connect requires, scaled down for the smaller ones.
@@ -207,7 +210,7 @@ def screenshots():
     locale = a["attributes"]["primaryLocale"]
     version_loc = next(l for l in get(f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"] if l["attributes"]["locale"] == locale)
     with tempfile.TemporaryDirectory() as out:
-        subprocess.run([ROOT / "scripts/store-screenshots.sh", out, "light"], check=True)
+        subprocess.run([ROOT / "mise-tasks/store-screenshots", out, "light"], check=True)
         files = sorted(pathlib.Path(out).glob("*.png"))
 
         sets = get(f"/v1/appStoreVersionLocalizations/{version_loc['id']}/appScreenshotSets")["data"]
@@ -299,7 +302,7 @@ def review_attachment(path):
 
 def changelog_notes(version):
     """The version's CHANGELOG.md section as plain text, or Unreleased when it has none yet."""
-    text = subprocess.run([sys.executable, ROOT / "scripts/changelog.py", "--stdout"], check=True, capture_output=True, text=True).stdout
+    text = subprocess.run([sys.executable, ROOT / "mise-tasks/changelog/_default", "--stdout"], check=True, capture_output=True, text=True).stdout
     section = lambda heading: (m := re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.S | re.M)) and m.group(1).strip()
     body = section(version) or section("Unreleased") or ""
     # CI and tooling notes are of no interest to testers; section headings become plain labels.

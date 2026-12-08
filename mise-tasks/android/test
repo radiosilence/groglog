@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+#MISE depends=["android:gradle :app:testDebugUnitTest"]
+set -euo pipefail

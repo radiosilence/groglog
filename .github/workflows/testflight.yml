@@ -51,7 +51,7 @@ jobs:
         uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
         with:
           # cargo-ndk is for the Android build.
-          install_args: just uv xcodegen
+          install_args: uv xcodegen
 
       - name: Use the newest Xcode on the runner
         run: sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -1)"
@@ -92,7 +92,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_KEY }}
-        run: scripts/testflight.sh
+        run: mise-tasks/testflight
 
       # What testers see when they install the build: this version's changelog section, or Unreleased. Waits for
       # processing. The build is already uploaded, so a failure here does not fail the run.
@@ -100,4 +100,4 @@ jobs:
         continue-on-error: true
         env:
           ASC_KEY: ${{ secrets.ASC_KEY }}
-        run: scripts/app-store.py whats-new $((1000 + BUILD_NUMBER))
+        run: mise-tasks/store whats-new $((1000 + BUILD_NUMBER))

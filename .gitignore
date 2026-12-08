@@ -6,3 +6,4 @@ xcuserdata/
 .claude/settings.local.json
 target/
 core/out/
+__pycache__/

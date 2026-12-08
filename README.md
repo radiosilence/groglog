@@ -77,20 +77,20 @@ Settings that belong to the log (goal, currency, the hour the day ends) sync sep
 
 The logic both apps depend on lives in `core/`, a Rust crate that uniffi exposes to Swift and Kotlin. It holds what must not differ between platforms: what a day is, what a unit is, the ledger and goals, and the backup format with the planning of a restore. Each app keeps its own presentation and storage (SwiftUI and GRDB, Compose and Room) and passes the core plain values. Calls take and return whole records: curves, backups and restore plans cross the boundary once, not once per drink. Per-day questions such as a calendar cell's status are single calls, which measure well under a microsecond on iOS and a few microseconds on Android; `ScaleTests` times a screen's worth of them on both. Anything that needs a timezone stays native, which hands the core the wall-clock date and hour it sees.
 
-`scripts/core-apple.sh` builds it for iOS and wraps it in a Swift package under `core/out`; Gradle builds it for each Android ABI with cargo-ndk, and for the host so the JVM tests can load it. Neither output is committed. The Rust tests are `cargo test`.
+`mise run core-apple` builds it for iOS and wraps it in a Swift package under `core/out`; Gradle builds it for each Android ABI with cargo-ndk, and for the host so the JVM tests can load it. Neither output is committed. The Rust tests are `cargo test`.
 
 ## Building
 
 ```sh
 mise install            # xcodegen, cargo-ndk
-scripts/core-apple.sh   # the Rust core, which the project links
+mise run core-apple   # the Rust core, which the project links
 xcodegen generate
 open GrogLog.xcodeproj
 ```
 
-Requires Xcode 26+ / iOS 26. The app icon is rendered from the pint glyph by `scripts/render-icon.sh`. `scripts/shoot.sh <dir> [light|dark]` builds, launches in demo mode (`-demoMode YES`) and screenshots every tab (`-tab <name>` picks the starting tab). Debug builds have Setup › Developer › Demo mode, which swaps in an in-memory store of sample data and leaves your log alone.
+Requires Xcode 26+ / iOS 26. The app icon is rendered from the pint glyph by `mise run render-icon`. `mise run shoot <dir> [light|dark]` builds, launches in demo mode (`-demoMode YES`) and screenshots every tab (`-tab <name>` picks the starting tab). Debug builds have Setup › Developer › Demo mode, which swaps in an in-memory store of sample data and leaves your log alone.
 
-`just phone [Debug|Release]` builds, installs and launches on the connected iPhone; installing over the app keeps its data.
+`mise run phone [Debug|Release]` builds, installs and launches on the connected iPhone; installing over the app keeps its data.
 
 Tests: `xcodebuild -scheme GrogLog -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test`.
 
