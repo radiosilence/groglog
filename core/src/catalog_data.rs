@@ -79,7 +79,7 @@ pub(crate) static ENTRIES: &[Entry] = &[
     e("Mahou Cinco Estrellas", Beer, 4.8, &[(PINT, 7.0), (BOTTLE330, 1.5)]),
     e("Cruzcampo", Beer, 4.4, &[(PINT, 6.45), (CAN440, 1.13)]),
     e("Poretti", Beer, 4.8, &[(PINT, 7.0), (BOTTLE330, 0.96)]),
-    e("Asahi Super Dry", Beer, 5.0, &[(PINT, 7.4), (BOTTLE330, 1.63), (CAN440, 1.94)]),
+    e("Asahi Super Dry", Beer, 5.0, &[(PINT, 7.4), (BOTTLE330, 1.63)]),
     e("Corona", Beer, 4.5, &[(BOTTLE330, 1.08)]),
     e("Sol", Beer, 4.2, &[(BOTTLE330, 0.67)]),
     e("Modelo Especial", Beer, 4.5, &[(BOTTLE330, 1.75)]),
