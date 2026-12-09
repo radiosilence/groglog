@@ -260,6 +260,8 @@ private struct ProgressCard: View {
         // against that day's own budget, so it matches its calendar tile.
         let sofar = ledger.totals(on: today).units
         let drank = past.compactMap { day -> DayBar? in
+            // A dry day has its band instead of an empty bar.
+            if ledger.status(on: day) == .alcoholFree { return nil }
             let noon = day.date(in: calendar).addingTimeInterval(12 * 3600)
             let budget = ledger.dailyBudget(on: day, goal: goal)
             let limit = ledger.heatLimit(on: day, goal: goal)
@@ -270,6 +272,8 @@ private struct ProgressCard: View {
             guard ledger.isLogged(day) else { return nil }
             return bar(ledger.totals(on: day).units, false)
         }
+        // Alcohol-free days are lit as a band behind their day, where a dry day would otherwise leave only a gap.
+        let dry = past.filter { ledger.status(on: $0) == .alcoholFree }.map(noon)
         // The day under the drag, read from the log rather than off the bars, so a dry day and a day never logged
         // say which they are.
         let readout = selected.map { date -> DayReadout in
@@ -332,7 +336,7 @@ private struct ProgressCard: View {
             let reading = HeartLegend.drawn(shownHeart, in: hearts)
             let drawn = hearts.filter { $0.reading == reading }
             // A dot on each night measured; an averaged line has none, as its points are not readings.
-            ProgressPlot(drank: drank, behind: behind, ahead: ahead, heart: drawn, heartScale: HeartScale(drawn, top: top), dots: reading.map { !heart.averages($0) } ?? false,
+            ProgressPlot(drank: drank, dry: dry, behind: behind, ahead: ahead, heart: drawn, heartScale: HeartScale(drawn, top: top), dots: reading.map { !heart.averages($0) } ?? false,
                          now: now, top: top, days: days, readout: readout, selection: $selected,
                          x: Binding(get: { scrolledTo ?? (today - (days - 4)).date(in: calendar) }, set: { scrolledTo = $0 }))
             // Simultaneous, or the chart's own scrolling swallows it and nothing zooms.
@@ -415,6 +419,7 @@ private struct BudgetPoint: Equatable {
 /// cards are rebuilt on every commit from any tab. The other cards' charts follow the same pattern.
 private struct ProgressPlot: View, Equatable {
     let drank: [DayBar]
+    let dry: [Date]
     let behind: [BudgetPoint]
     let ahead: [BudgetPoint]
     let heart: [HeartPoint]
@@ -429,13 +434,23 @@ private struct ProgressPlot: View, Equatable {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.drank == rhs.drank && lhs.behind == rhs.behind && lhs.ahead == rhs.ahead && lhs.heart == rhs.heart
+        lhs.drank == rhs.drank && lhs.dry == rhs.dry && lhs.behind == rhs.behind && lhs.ahead == rhs.ahead && lhs.heart == rhs.heart
             && lhs.heartScale == rhs.heartScale && lhs.dots == rhs.dots && lhs.now == rhs.now && lhs.top == rhs.top && lhs.days == rhs.days
             && lhs.readout == rhs.readout
     }
 
     var body: some View {
         Chart {
+            ForEach(dry, id: \.self) { date in
+                BarMark(x: .value("When", date, unit: .day), yStart: .value("Units", 0), yEnd: .value("Units", top), width: .ratio(1))
+                    .foregroundStyle(LinearGradient(colors: [Color.dry.opacity(0.32), Color.dry.opacity(0.08)], startPoint: .bottom, endPoint: .top))
+                    .cornerRadius(4)
+                    .annotation(position: .overlay, alignment: .bottom, spacing: 4) {
+                        Image(systemName: "leaf.fill").font(.caption2).foregroundStyle(Color.dry)
+                    }
+                    .accessibilityLabel(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .accessibilityValue("Alcohol-free")
+            }
             // Today's bar is faded: the day is not over, so the bar is not at its final height.
             ForEach(drank, id: \.date) { point in
                 BarMark(x: .value("When", point.date, unit: .day), y: .value("Units", point.units))

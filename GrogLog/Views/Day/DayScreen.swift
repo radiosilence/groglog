@@ -28,6 +28,7 @@ struct DayScreen: View {
     @Query<EntriesRequest> private var entries: [Entry]
     @Environment(Prefs.self) private var prefs
     @Environment(\.databaseContext) private var database
+    @Environment(Celebration.self) private var celebration
     @State private var adding = false
     @State private var editing: Entry?
     @State private var settingGoal = false
@@ -119,7 +120,7 @@ struct DayScreen: View {
             case .today, .unlogged, .untracked:
                 Section {
                     Button {
-                        logbook.setAlcoholFree(true, on: day)
+                        logbook.markAlcoholFree(on: day, celebration)
                     } label: {
                         Label(status == .today ? "Mark today alcohol-free" : "It was alcohol-free", systemImage: "leaf")
                             .font(.headline)
@@ -135,7 +136,6 @@ struct DayScreen: View {
             }
         }
         .navigationTitle(title)
-        .sensoryFeedback(.success, trigger: status) { _, new in new == .alcoholFree }
         .safeAreaInset(edge: .bottom) {
             if status != .future {
                 Button { adding = true } label: {

@@ -32,6 +32,7 @@ struct AddDrinkSheet: View {
                 }
             }
         }
+        .overlay { CelebrationOverlay(haptic: false) }
     }
 }
 
