@@ -38,6 +38,9 @@ struct CalendarScreen: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Label("\(streak)-day dry streak", systemImage: "leaf.fill")
                         .labelStyle(.titleAndIcon)
+                        .contentTransition(.numericText(value: Double(streak)))
+                        .symbolEffect(.bounce, value: streak)
+                        .animation(.snappy, value: streak)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.dry)
                 }
@@ -92,8 +95,10 @@ private struct MonthGrid: View {
             LazyVGrid(columns: Array(repeating: GridItem(spacing: 5), count: 7), spacing: 5) {
                 ForEach(0..<offset, id: \.self) { _ in Color.clear }
                 ForEach(days, id: \.self) { day in
+                    let index = offset + month.distance(to: day)
                     DayCell(
                         day: day,
+                        place: index % 7 + index / 7,
                         status: ledger.status(on: day),
                         units: ledger.totals(on: day).units,
                         budget: ledger.dailyBudget(on: day, goal: goal),
@@ -112,6 +117,8 @@ private struct MonthGrid: View {
 /// be re-evaluated on each; a few years of history is a thousand cells, and a commit changes at most one.
 private struct DayCell: View, Equatable {
     let day: DayKey
+    /// Column plus row, the order the alcohol-free days glisten in.
+    let place: Int
     let status: DayStatus
     let units: Double
     let budget: Double?
@@ -121,6 +128,7 @@ private struct DayCell: View, Equatable {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.databaseContext) private var database
     @Environment(Prefs.self) private var prefs
+    @Environment(Celebration.self) private var celebration
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.day == rhs.day && lhs.status == rhs.status && lhs.units == rhs.units && lhs.budget == rhs.budget && lhs.limit == rhs.limit && lhs.isToday == rhs.isToday
@@ -163,6 +171,7 @@ private struct DayCell: View, Equatable {
         .padding(5)
         .frame(height: 56)
         .background(shape.fill(fill.gradient))
+        .modifier(Glisten(shape: shape, place: place, on: status == .alcoholFree))
         .overlay {
             if isToday {
                 shape.strokeBorder(Color.grog, lineWidth: 2.5)
@@ -193,7 +202,7 @@ private struct DayCell: View, Equatable {
             NavigationLink(value: day) { cell }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button("Alcohol-free", systemImage: "leaf") { database.logbook(prefs).setAlcoholFree(true, on: day) }
+                    Button("Alcohol-free", systemImage: "leaf") { database.logbook(prefs).markAlcoholFree(on: day, celebration) }
                 }
         }
     }
