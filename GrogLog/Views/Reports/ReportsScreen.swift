@@ -260,6 +260,8 @@ private struct ProgressCard: View {
         // against that day's own budget, so it matches its calendar tile.
         let sofar = ledger.totals(on: today).units
         let drank = past.compactMap { day -> DayBar? in
+            // A dry day has its band instead of an empty bar.
+            if ledger.status(on: day) == .alcoholFree { return nil }
             let noon = day.date(in: calendar).addingTimeInterval(12 * 3600)
             let budget = ledger.dailyBudget(on: day, goal: goal)
             let limit = ledger.heatLimit(on: day, goal: goal)

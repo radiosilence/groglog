@@ -9,15 +9,17 @@ import SwiftUI
 }
 
 extension Logbook {
-    /// Marks the day dry and celebrates it.
+    /// Marks the day dry and, once the mark is stored, celebrates it.
     func markAlcoholFree(on day: DayKey, _ celebration: Celebration) {
-        setAlcoholFree(true, on: day)
-        celebration.alcoholFree()
+        if setAlcoholFree(true, on: day) { celebration.alcoholFree() }
     }
 }
 
-/// Mounted once over the tabs. Draws nothing and takes no touches between bursts.
+/// Mounted over the tabs, and again inside any sheet that can mark a day, since a sheet covers the tabs' overlay.
+/// Draws nothing and takes no touches between bursts.
 struct CelebrationOverlay: View {
+    /// Off for the copy inside a sheet, so the tabs' overlay is the only one felt.
+    var haptic = true
     @Environment(Celebration.self) private var celebration
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var started: Date?
@@ -31,7 +33,7 @@ struct CelebrationOverlay: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .sensoryFeedback(.success, trigger: celebration.bursts)
+        .sensoryFeedback(.success, trigger: celebration.bursts) { _, _ in haptic }
         .onChange(of: celebration.bursts) {
             let now = Date.now
             started = now
@@ -181,9 +183,9 @@ private struct SplitMix: RandomNumberGenerator {
     }
 }
 
-/// A light sweeping across an alcohol-free day now and then, with a sparkle as it passes the corner. Each cell's
-/// sweep is delayed by its place in the month, so the light crosses the calendar as one diagonal wave. Still under
-/// Reduce Motion.
+/// A light sweeping across an alcohol-free day now and then, with a sparkle as it passes the corner. Every tile reads
+/// the same clock, and each is delayed by its place in the month, so the light crosses the calendar as one diagonal
+/// wave however late a tile was drawn. Frames are asked for only while a tile's sweep runs. Still under Reduce Motion.
 struct Glisten<S: Shape>: ViewModifier {
     let shape: S
     /// The cell's column plus its row, which orders the wave.
@@ -191,58 +193,75 @@ struct Glisten<S: Shape>: ViewModifier {
     let on: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static var cycle: Double { 4.5 }
-    private static var step: Double { 0.09 }
-
-    struct Light {
-        var sweep = -1.0
-        var sparkle = 0.0
-    }
-
     func body(content: Content) -> some View {
-        let wait = Double(place) * Self.step
-        content
-            .overlay {
-                if on, !reduceMotion {
+        content.overlay {
+            if on, !reduceMotion {
+                let schedule = SweepSchedule(delay: Double(place) * SweepSchedule.step)
+                TimelineView(schedule) { timeline in
+                    let progress = schedule.progress(at: timeline.date)
                     GeometryReader { geometry in
                         let width = geometry.size.width
-                        Color.clear
-                            .keyframeAnimator(initialValue: Light(), repeating: true) { view, light in
-                                view
-                                    .overlay {
-                                        LinearGradient(colors: [.clear, .white.opacity(0.5), .clear], startPoint: .leading, endPoint: .trailing)
-                                            .frame(width: width * 0.55)
-                                            .rotationEffect(.degrees(18))
-                                            .scaleEffect(y: 1.6)
-                                            .offset(x: light.sweep * width)
-                                            .blendMode(.plusLighter)
-                                    }
-                                    .overlay(alignment: .topTrailing) {
-                                        Image(systemName: "sparkle")
-                                            .font(.system(size: 11, weight: .bold))
-                                            .foregroundStyle(.white)
-                                            .scaleEffect(light.sparkle)
-                                            .rotationEffect(.degrees(light.sparkle * 90))
-                                            .opacity(light.sparkle)
-                                            .padding(5)
-                                    }
-                            } keyframes: { _ in
-                                KeyframeTrack(\.sweep) {
-                                    LinearKeyframe(-1, duration: wait)
-                                    CubicKeyframe(1.2, duration: 1.1)
-                                    LinearKeyframe(1.2, duration: Self.cycle - 1.1 - wait)
-                                }
-                                KeyframeTrack(\.sparkle) {
-                                    LinearKeyframe(0, duration: wait + 0.55)
-                                    SpringKeyframe(1, duration: 0.3, spring: .bouncy)
-                                    CubicKeyframe(0, duration: 0.45)
-                                    LinearKeyframe(0, duration: Self.cycle - 1.3 - wait)
-                                }
+                        // Eased across the tile, from off its left edge to off its right.
+                        let eased = progress * progress * (3 - 2 * progress)
+                        // Up and back down as the light passes the right-hand corner.
+                        let sparkle = max(0, 1 - abs(progress - 0.7) / 0.25)
+                        LinearGradient(colors: [.clear, .white.opacity(0.5), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: width * 0.55)
+                            .rotationEffect(.degrees(18))
+                            .scaleEffect(y: 1.6)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .offset(x: (eased * 2.2 - 1.1) * width)
+                            .blendMode(.plusLighter)
+                            .opacity(progress > 0 && progress < 1 ? 1 : 0)
+                            .overlay(alignment: .topTrailing) {
+                                Image(systemName: "sparkle")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .scaleEffect(sparkle)
+                                    .rotationEffect(.degrees(sparkle * 90))
+                                    .opacity(sparkle)
+                                    .padding(5)
                             }
                     }
-                    .clipShape(shape)
-                    .allowsHitTesting(false)
                 }
+                .clipShape(shape)
+                .allowsHitTesting(false)
             }
+        }
+    }
+}
+
+/// Every display frame while a tile's sweep runs, and nothing between sweeps but one entry at the start of the next.
+/// The cycle is read from the absolute time, so every tile shares it.
+private struct SweepSchedule: TimelineSchedule {
+    static let cycle = 4.5
+    static let length = 1.2
+    static let step = 0.09
+    static let frame = 1.0 / 120
+    let delay: Double
+
+    /// Where the sweep is, from 0 at its start to 1 at its end; 0 or 1 between sweeps.
+    func progress(at date: Date) -> Double {
+        let into = (date.timeIntervalSinceReferenceDate - delay).truncatingRemainder(dividingBy: Self.cycle)
+        let phase = into < 0 ? into + Self.cycle : into
+        return min(1, phase / Self.length)
+    }
+
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        var next = startDate
+        return AnyIterator {
+            let date = next
+            if mode == .lowFrequency {
+                next = date + Self.cycle
+            } else if self.progress(at: date) < 1 {
+                next = date + Self.frame
+            } else {
+                // Parked: wake at the start of the next sweep.
+                let into = (date.timeIntervalSinceReferenceDate - delay).truncatingRemainder(dividingBy: Self.cycle)
+                let phase = into < 0 ? into + Self.cycle : into
+                next = date + (Self.cycle - phase)
+            }
+            return date
+        }
     }
 }

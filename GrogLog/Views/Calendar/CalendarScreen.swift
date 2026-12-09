@@ -6,6 +6,8 @@ struct CalendarScreen: View {
     let reselects: Int
     @Environment(Prefs.self) private var prefs
     @State private var position = ScrollPosition(edge: .bottom)
+    /// Counts the streak's rises, so its leaf bounces when it grows and not when it is broken.
+    @State private var rises = 0
 
     var body: some View {
         let calendar = ledger.clock.calendar
@@ -32,6 +34,7 @@ struct CalendarScreen: View {
         }
         .navigationTitle("Calendar")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: ledger.dryStreak()) { old, new in if new > old { rises += 1 } }
         .toolbar {
             let streak = ledger.dryStreak()
             if streak > 0 {
@@ -39,7 +42,7 @@ struct CalendarScreen: View {
                     Label("\(streak)-day dry streak", systemImage: "leaf.fill")
                         .labelStyle(.titleAndIcon)
                         .contentTransition(.numericText(value: Double(streak)))
-                        .symbolEffect(.bounce, value: streak)
+                        .symbolEffect(.bounce, value: rises)
                         .animation(.snappy, value: streak)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.dry)
