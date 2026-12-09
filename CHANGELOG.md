@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.6
+
+### Added
+
+- **Egyptian and more Japanese beers.** The catalogue lists Stella (the Egyptian lager), Sakara Gold, Sakara El King at 10% and 15%, Meister Max and Luxor Classic, priced from Egyptian shop prices, and Kirin Ichiban, Orion, Yebisu and Suntory The Premium Malt's. The generic Beer on the Log grid offers a 500 ml bottle.
+- **Alcohol-free days are celebrated.** Marking a day dry sets off confetti and a badge, dry days glisten in the calendar, and the progress charts light them with a green band. Reduce Motion keeps all of it still.
+
+### Internal
+
+- **Tasks are mise file tasks.** `just` is gone: each task is a script under `mise-tasks/`, listed by `mise tasks`, with its arguments in `mise run <task> --help`.
+- **Shared release tasks.** `changelog`, `release` and a new `unreleased` (what is waiting to be released; exit 1 when nothing is) come from radiosilence/repo-tools at a pinned commit, in place of copies that had drifted.
+- **Shared tasks from repo-tools' main.** `changelog`, `unreleased`, `release`, `fmt`, `audit` and `setup:hooks` come from radiosilence/repo-tools as a whole directory, so new shared tasks arrive without a change here; a task of the same name here still wins.
+- **The shared release task.** `mise run release` is the one radiosilence's repositories share; the workspace version in `Cargo.toml` follows `MARKETING_VERSION`, which the release raises with it.
+- **Cargo dependencies updated.** `cargo update` moves 4 crate(s) to their newest releases: `getrandom`, `memchr`, `r-efi`, `serde_json`.
+
 ## 1.2.5
 
 ### Added
