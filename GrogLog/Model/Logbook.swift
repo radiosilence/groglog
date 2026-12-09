@@ -91,11 +91,12 @@ nonisolated struct Logbook: Sendable {
     /// Whether the mark was stored.
     @discardableResult
     func setAlcoholFree(_ dry: Bool, on day: DayKey) -> Bool {
-        write { db in
+        let stored: Void? = write { db in
             var row = try Day.fetchOne(db, key: day.number) ?? Day(number: day.number)
             row.isAlcoholFree = dry
             try save(row, db)
-        } != nil
+        }
+        return stored != nil
     }
 
     // MARK: Drinks
