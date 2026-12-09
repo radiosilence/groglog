@@ -24,7 +24,11 @@ const PERIODS: [i64; 4] = [1, 3, 4, 7];
 /// heavy drinker's budget within a fortnight, and below 20 units a day it already exceeds the 10% ceiling.
 const UNIT_CUTS: [f64; 4] = [0.5, 1.0, 1.5, 2.0];
 /// The quickest pace offered above each level, used both to narrow the picker and as the rung a stepped taper runs at.
-const LADDER: [(f64, i64); 3] = [(SLOWER_ABOVE_WEEKLY, 4), (ASSISTED_WITHDRAWAL_WEEKLY, 3), (f64::NEG_INFINITY, 1)];
+const LADDER: [(f64, i64); 3] = [
+    (SLOWER_ABOVE_WEEKLY, 4),
+    (ASSISTED_WITHDRAWAL_WEEKLY, 3),
+    (f64::NEG_INFINITY, 1),
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum TaperKind {
@@ -89,9 +93,20 @@ pub fn goal_standards() -> GoalStandards {
 /// 10% every four days, so the two quicker periods are not offered.
 #[uniffi::export]
 pub fn goal_periods_from(weekly: f64) -> Vec<i64> {
-    let floor = LADDER.iter().find(|rung| weekly > rung.0).map_or(1, |rung| rung.1);
-    let offered: Vec<i64> = PERIODS.iter().copied().filter(|days| *days >= floor).collect();
-    if offered.is_empty() { vec![PERIODS[PERIODS.len() - 1]] } else { offered }
+    let floor = LADDER
+        .iter()
+        .find(|rung| weekly > rung.0)
+        .map_or(1, |rung| rung.1);
+    let offered: Vec<i64> = PERIODS
+        .iter()
+        .copied()
+        .filter(|days| *days >= floor)
+        .collect();
+    if offered.is_empty() {
+        vec![PERIODS[PERIODS.len() - 1]]
+    } else {
+        offered
+    }
 }
 
 /// The pace to fall back on when a baseline change removes the chosen one: the quickest still offered, so raising the
@@ -99,20 +114,35 @@ pub fn goal_periods_from(weekly: f64) -> Vec<i64> {
 #[uniffi::export]
 pub fn goal_nearest_offered_period(days: i64, weekly: f64) -> i64 {
     let offered = goal_periods_from(weekly);
-    if offered.contains(&days) { days } else { offered.iter().copied().min().unwrap_or(PERIODS[PERIODS.len() - 1]) }
+    if offered.contains(&days) {
+        days
+    } else {
+        offered
+            .iter()
+            .copied()
+            .min()
+            .unwrap_or(PERIODS[PERIODS.len() - 1])
+    }
 }
 
 #[uniffi::export]
 pub fn goal_nearest_offered_units(units: f64, weekly: f64, per_days: i64) -> f64 {
     let offered = goal_unit_cuts(weekly, per_days);
-    if offered.contains(&units) { units } else { offered.iter().copied().fold(UNIT_CUTS[0], f64::max) }
+    if offered.contains(&units) {
+        units
+    } else {
+        offered.iter().copied().fold(UNIT_CUTS[0], f64::max)
+    }
 }
 
 /// The pace a dynamic taper runs at once the budget reaches this level: the quickest offered there, taken from the same
 /// list as the picker so the two cannot disagree.
 #[uniffi::export]
 pub fn goal_pace_drinking(weekly: f64) -> i64 {
-    goal_periods_from(weekly).into_iter().min().unwrap_or(PERIODS[PERIODS.len() - 1])
+    goal_periods_from(weekly)
+        .into_iter()
+        .min()
+        .unwrap_or(PERIODS[PERIODS.len() - 1])
 }
 
 /// The linear amounts offered. A share scales with intake but a fixed number of units does not: two a day off a
@@ -121,8 +151,16 @@ pub fn goal_pace_drinking(weekly: f64) -> i64 {
 #[uniffi::export]
 pub fn goal_unit_cuts(weekly: f64, per_days: i64) -> Vec<f64> {
     let ceiling = weekly / 7.0 * SAFE_DAILY_CUT * per_days.max(1) as f64;
-    let offered: Vec<f64> = UNIT_CUTS.iter().copied().filter(|cut| *cut <= ceiling + 0.0001).collect();
-    if offered.is_empty() { vec![UNIT_CUTS[0]] } else { offered }
+    let offered: Vec<f64> = UNIT_CUTS
+        .iter()
+        .copied()
+        .filter(|cut| *cut <= ceiling + 0.0001)
+        .collect();
+    if offered.is_empty() {
+        vec![UNIT_CUTS[0]]
+    } else {
+        offered
+    }
 }
 
 /// The offered period closest in pace to a rate, for a goal saved with a period no longer offered. The daily rate is
@@ -133,7 +171,10 @@ pub fn goal_nearest_period_to_daily_cut(cut: f64) -> i64 {
         .iter()
         .copied()
         .min_by(|a, b| {
-            let (da, db) = ((daily_cut(STANDARD_CUT, *a) - cut).abs(), (daily_cut(STANDARD_CUT, *b) - cut).abs());
+            let (da, db) = (
+                (daily_cut(STANDARD_CUT, *a) - cut).abs(),
+                (daily_cut(STANDARD_CUT, *b) - cut).abs(),
+            );
             da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
         })
         .unwrap_or(1)
@@ -180,7 +221,9 @@ pub fn goal_sharpens_while_it_matters(goal: GoalSpec, weekly: f64) -> bool {
 #[uniffi::export]
 pub fn goal_is_faster_than_safe(goal: GoalSpec) -> bool {
     match goal.taper {
-        TaperKind::Dynamic | TaperKind::Proportional => goal_daily_cut(goal) > SAFE_DAILY_CUT + 0.0005,
+        TaperKind::Dynamic | TaperKind::Proportional => {
+            goal_daily_cut(goal) > SAFE_DAILY_CUT + 0.0005
+        }
         // Safe at the start and too fast at the end, so a single answer would be wrong; `goal_sharpens_below` gives the
         // crossover.
         TaperKind::Linear => false,
@@ -212,8 +255,14 @@ fn taper(goal: &GoalSpec, day: i64) -> Option<(f64, f64)> {
     }
     let reference = goal.baseline_weekly / 7.0;
     Some(match goal.taper {
-        TaperKind::Linear => ((reference - goal_daily_unit_cut(*goal) * elapsed as f64).max(0.0), reference),
-        TaperKind::Proportional => (reference * (1.0 - goal_daily_cut(*goal)).powf(elapsed as f64), reference),
+        TaperKind::Linear => (
+            (reference - goal_daily_unit_cut(*goal) * elapsed as f64).max(0.0),
+            reference,
+        ),
+        TaperKind::Proportional => (
+            reference * (1.0 - goal_daily_cut(*goal)).powf(elapsed as f64),
+            reference,
+        ),
         TaperKind::Dynamic => {
             // Pace changes one rung at a time on the way down. Within a rung the decline is geometric, so the crossing
             // into the next rung is solved with a logarithm rather than by stepping day by day: this runs for every
@@ -229,7 +278,9 @@ fn taper(goal: &GoalSpec, day: i64) -> Option<(f64, f64)> {
                 if above > 0.0 {
                     // The first count of cuts that leaves it no longer above the rung, adjusted either way so a
                     // floating-point error in the logarithm cannot misplace the crossing by a day.
-                    steps = ((above / (budget * 7.0)).ln() / factor.ln()).ceil().max(0.0) as i64;
+                    steps = ((above / (budget * 7.0)).ln() / factor.ln())
+                        .ceil()
+                        .max(0.0) as i64;
                     while steps > 0 && budget * factor.powf((steps - 1) as f64) * 7.0 <= above {
                         steps -= 1;
                     }
@@ -250,7 +301,8 @@ fn taper(goal: &GoalSpec, day: i64) -> Option<(f64, f64)> {
 /// is off.
 #[uniffi::export]
 pub fn goal_daily_budget(goal: GoalSpec, day: i64) -> Option<f64> {
-    taper(&goal, day).map(|(budget, reference)| budget.max((goal.target_weekly / 7.0).min(reference)))
+    taper(&goal, day)
+        .map(|(budget, reference)| budget.max((goal.target_weekly / 7.0).min(reference)))
 }
 
 /// How many days the budget takes to lose a tenth on `day`: the chosen period, or for a stepped taper the pace of the
@@ -260,7 +312,9 @@ pub fn goal_pace_on(goal: GoalSpec, day: i64) -> i64 {
     if goal.taper != TaperKind::Dynamic {
         return goal.period_days;
     }
-    goal_pace_drinking(taper(&goal, day).map_or(goal.baseline_weekly / 7.0, |(budget, _)| budget) * 7.0)
+    goal_pace_drinking(
+        taper(&goal, day).map_or(goal.baseline_weekly / 7.0, |(budget, _)| budget) * 7.0,
+    )
 }
 
 /// How far ahead a projection looks before deciding a level is never reached.
@@ -270,8 +324,13 @@ const HORIZON_DAYS: i64 = 100 * 365;
 /// The days are found on the budget itself, so a stepped taper is projected at the pace of each rung it passes through.
 #[uniffi::export]
 pub fn goal_projection(goal: GoalSpec, today: i64) -> ProjectionRow {
-    let none = ProjectionRow { target: None, stoppable: None };
-    let Some((budget_now, _)) = taper(&goal, today) else { return none };
+    let none = ProjectionRow {
+        target: None,
+        stoppable: None,
+    };
+    let Some((budget_now, _)) = taper(&goal, today) else {
+        return none;
+    };
     let falls = match goal.taper {
         TaperKind::Linear => goal_daily_unit_cut(goal) > 0.0,
         TaperKind::Proportional => goal_daily_cut(goal) > 0.0,
@@ -300,11 +359,18 @@ pub fn goal_projection(goal: GoalSpec, today: i64) -> ProjectionRow {
         let (mut above, mut at) = (today + step / 2, today + step);
         while at - above > 1 {
             let middle = above + (at - above) / 2;
-            if budget(middle) > level { above = middle } else { at = middle }
+            if budget(middle) > level {
+                above = middle
+            } else {
+                at = middle
+            }
         }
         Some(at)
     };
-    ProjectionRow { target: reaching(goal.target_weekly / 7.0), stoppable: reaching(STOP_FROM / 7.0) }
+    ProjectionRow {
+        target: reaching(goal.target_weekly / 7.0),
+        stoppable: reaching(STOP_FROM / 7.0),
+    }
 }
 
 #[cfg(test)]
@@ -353,15 +419,24 @@ pub(crate) mod tests {
 
     #[test]
     fn ten_percent_a_day_is_exactly_the_safe_limit() {
-        let daily = GoalSpec { period_days: 1, ..weekly() };
+        let daily = GoalSpec {
+            period_days: 1,
+            ..weekly()
+        };
         assert!(!goal_is_faster_than_safe(daily));
-        assert!(goal_is_faster_than_safe(GoalSpec { reduction_percent: 25.0, ..daily }));
+        assert!(goal_is_faster_than_safe(GoalSpec {
+            reduction_percent: 25.0,
+            ..daily
+        }));
     }
 
     #[test]
     fn projects_target_and_stop_dates() {
         let today = day_number(2026, 9, 20);
-        let g = GoalSpec { start_day: today, ..weekly() };
+        let g = GoalSpec {
+            start_day: today,
+            ..weekly()
+        };
         let projection = goal_projection(g, today);
         assert!((105..=109).contains(&(projection.target.unwrap() - today)));
         // It starts at ten a day, which is already low enough to stop from, so the stop date is today rather than
@@ -372,15 +447,34 @@ pub(crate) mod tests {
     #[test]
     fn nothing_you_can_pick_is_faster_than_is_safe() {
         for days in PERIODS {
-            let g = GoalSpec { is_enabled: true, period_days: days, ..goal() };
-            assert!(!goal_is_faster_than_safe(g), "{STANDARD_CUT}% every {days} days is {} a day", goal_daily_cut(g));
+            let g = GoalSpec {
+                is_enabled: true,
+                period_days: days,
+                ..goal()
+            };
+            assert!(
+                !goal_is_faster_than_safe(g),
+                "{STANDARD_CUT}% every {days} days is {} a day",
+                goal_daily_cut(g)
+            );
         }
     }
 
     #[test]
     fn the_period_is_the_whole_of_the_pace() {
-        let paces: Vec<f64> = PERIODS.iter().map(|days| goal_daily_cut(GoalSpec { period_days: *days, ..goal() })).collect();
-        assert!(paces.windows(2).all(|pair| pair[0] >= pair[1]), "a day apart is the fastest, a week apart the gentlest");
+        let paces: Vec<f64> = PERIODS
+            .iter()
+            .map(|days| {
+                goal_daily_cut(GoalSpec {
+                    period_days: *days,
+                    ..goal()
+                })
+            })
+            .collect();
+        assert!(
+            paces.windows(2).all(|pair| pair[0] >= pair[1]),
+            "a day apart is the fastest, a week apart the gentlest"
+        );
         assert!((paces[0] - 0.10).abs() < 0.0001);
         assert!(paces[paces.len() - 1] < 0.02);
     }
@@ -392,15 +486,31 @@ pub(crate) mod tests {
         assert!((goal_daily_cut(g) - 0.026).abs() < 0.001);
         assert!(!goal_is_faster_than_safe(g));
         let today = day_number(2026, 9, 20);
-        let projection = goal_projection(GoalSpec { is_enabled: true, taper: TaperKind::Proportional, baseline_weekly: 70.0, start_day: today, ..goal() }, today);
+        let projection = goal_projection(
+            GoalSpec {
+                is_enabled: true,
+                taper: TaperKind::Proportional,
+                baseline_weekly: 70.0,
+                start_day: today,
+                ..goal()
+            },
+            today,
+        );
         assert_eq!(projection.target, None, "a share never reaches nothing");
-        assert!(projection.stoppable.is_some(), "and it always reaches a level it can be stopped from");
+        assert!(
+            projection.stoppable.is_some(),
+            "and it always reaches a level it can be stopped from"
+        );
     }
 
     #[test]
     fn a_retired_period_moves_to_whichever_keeps_the_pace() {
         // -50% a week was 9.4% a day, which is nearest to 10% every day.
-        assert_eq!(goal_nearest_period_to_daily_cut(daily_cut(50.0, 7)), 1, "9.4% a day belongs next to 10% a day");
+        assert_eq!(
+            goal_nearest_period_to_daily_cut(daily_cut(50.0, 7)),
+            1,
+            "9.4% a day belongs next to 10% a day"
+        );
         // -10% every twelve weeks was 0.1% a day, which is nearest to the gentlest still offered.
         assert_eq!(goal_nearest_period_to_daily_cut(daily_cut(10.0, 84)), 7);
     }
@@ -420,12 +530,18 @@ pub(crate) mod tests {
         while daily <= 80.0 {
             let weekly = daily * 7.0;
             for days in goal_periods_from(weekly) {
-                assert!(!goal_is_faster_than_safe(GoalSpec { period_days: days, ..goal() }));
+                assert!(!goal_is_faster_than_safe(GoalSpec {
+                    period_days: days,
+                    ..goal()
+                }));
                 for units in goal_unit_cuts(weekly, days) {
                     let opening = units / days as f64 / daily;
                     // The smallest cut always stands, even where a tenth of the drinking is less than it.
                     if units > UNIT_CUTS[0] && weekly >= ASSISTED_WITHDRAWAL_WEEKLY {
-                        assert!(opening <= SAFE_DAILY_CUT + 0.0001, "−{units} u every {days} days on {daily} u/day opens at {opening}");
+                        assert!(
+                            opening <= SAFE_DAILY_CUT + 0.0001,
+                            "−{units} u every {days} days on {daily} u/day opens at {opening}"
+                        );
                     }
                 }
             }
@@ -436,7 +552,11 @@ pub(crate) mod tests {
     #[test]
     fn a_fast_taper_is_withheld_from_whoever_is_drinking_most() {
         assert_eq!(goal_periods_from(14.0 * 7.0), vec![1, 3, 4, 7]);
-        assert_eq!(goal_periods_from(20.0 * 7.0), vec![3, 4, 7], "ours, on NICE's line at 15");
+        assert_eq!(
+            goal_periods_from(20.0 * 7.0),
+            vec![3, 4, 7],
+            "ours, on NICE's line at 15"
+        );
         assert_eq!(goal_periods_from(40.0 * 7.0), vec![4, 7]);
     }
 
@@ -447,7 +567,10 @@ pub(crate) mod tests {
             for days in goal_periods_from(daily * 7.0) {
                 for units in goal_unit_cuts(daily * 7.0, days) {
                     if units > UNIT_CUTS[0] {
-                        assert!(units / days as f64 / daily <= SAFE_DAILY_CUT + 0.0001, "−{units} u every {days} days on {daily} u/day");
+                        assert!(
+                            units / days as f64 / daily <= SAFE_DAILY_CUT + 0.0001,
+                            "−{units} u every {days} days on {daily} u/day"
+                        );
                     }
                 }
             }
@@ -457,7 +580,13 @@ pub(crate) mod tests {
 
     #[test]
     fn dynamic_quickens_as_the_budget_falls() {
-        let g = GoalSpec { is_enabled: true, taper: TaperKind::Dynamic, baseline_weekly: 40.0 * 7.0, start_day: START(), ..goal() };
+        let g = GoalSpec {
+            is_enabled: true,
+            taper: TaperKind::Dynamic,
+            baseline_weekly: 40.0 * 7.0,
+            start_day: START(),
+            ..goal()
+        };
         let day = |n: i64| goal_daily_budget(g, START() + n).unwrap();
         // It opens on the rung the guidance names for over 25 a day.
         assert!(((day(0) - day(1)) / 40.0 - goal_rate_for_pace(4)).abs() < 0.0001);
@@ -468,28 +597,64 @@ pub(crate) mod tests {
         assert!(day(60) < day(30) && day(30) < day(0));
         let steps: Vec<f64> = (0..90).map(|n| (day(n) - day(n + 1)) / day(n)).collect();
         assert!(steps.iter().all(|step| *step <= SAFE_DAILY_CUT + 0.0001));
-        assert!(steps[0] < steps[steps.len() - 1], "gentle at the top, quick at the bottom");
+        assert!(
+            steps[0] < steps[steps.len() - 1],
+            "gentle at the top, quick at the bottom"
+        );
     }
 
     #[test]
     fn the_ladder_is_whatever_the_picker_would_offer() {
         let mut daily = 4.0;
         while daily <= 80.0 {
-            assert_eq!(Some(goal_pace_drinking(daily * 7.0)), goal_periods_from(daily * 7.0).into_iter().min(), "at {daily} u/day");
+            assert_eq!(
+                Some(goal_pace_drinking(daily * 7.0)),
+                goal_periods_from(daily * 7.0).into_iter().min(),
+                "at {daily} u/day"
+            );
             daily += 1.0;
         }
-        assert_eq!(goal_pace_drinking(40.0 * 7.0), 4, "the DHSC limit over 25 a day");
-        assert_eq!(goal_pace_drinking(20.0 * 7.0), 3, "ours, on NICE's line at 15");
+        assert_eq!(
+            goal_pace_drinking(40.0 * 7.0),
+            4,
+            "the DHSC limit over 25 a day"
+        );
+        assert_eq!(
+            goal_pace_drinking(20.0 * 7.0),
+            3,
+            "ours, on NICE's line at 15"
+        );
         assert_eq!(goal_pace_drinking(14.0 * 7.0), 1, "the ceiling, under it");
     }
 
     #[test]
     fn a_stepped_tapers_pace_is_the_rung_it_has_reached() {
-        let g = GoalSpec { is_enabled: true, taper: TaperKind::Dynamic, baseline_weekly: 40.0 * 7.0, period_days: 7, start_day: START(), ..goal() };
-        assert_eq!(goal_pace_on(g, START() - 5), 4, "before it starts, its baseline's rung");
+        let g = GoalSpec {
+            is_enabled: true,
+            taper: TaperKind::Dynamic,
+            baseline_weekly: 40.0 * 7.0,
+            period_days: 7,
+            start_day: START(),
+            ..goal()
+        };
+        assert_eq!(
+            goal_pace_on(g, START() - 5),
+            4,
+            "before it starts, its baseline's rung"
+        );
         assert_eq!(goal_pace_on(g, START()), 4);
         assert_eq!(goal_pace_on(g, START() + 90), 1);
-        assert_eq!(goal_pace_on(GoalSpec { taper: TaperKind::Proportional, ..g }, START() + 90), 7, "any other taper is the period it was given");
+        assert_eq!(
+            goal_pace_on(
+                GoalSpec {
+                    taper: TaperKind::Proportional,
+                    ..g
+                },
+                START() + 90
+            ),
+            7,
+            "any other taper is the period it was given"
+        );
     }
 
     #[test]
@@ -511,11 +676,25 @@ pub(crate) mod tests {
 
     #[test]
     fn the_opening_step_is_what_the_percentage_hides() {
-        let proportional = GoalSpec { taper: TaperKind::Proportional, period_days: 1, ..goal() };
-        assert!((goal_opening_drop(proportional, 60.0 * 7.0) - 6.0).abs() < 0.0001, "a tenth of sixty");
+        let proportional = GoalSpec {
+            taper: TaperKind::Proportional,
+            period_days: 1,
+            ..goal()
+        };
+        assert!(
+            (goal_opening_drop(proportional, 60.0 * 7.0) - 6.0).abs() < 0.0001,
+            "a tenth of sixty"
+        );
         // Dynamic's is whatever rung sixty a day puts it on, which is the gentlest.
-        assert!((goal_opening_drop(goal(), 60.0 * 7.0) - 60.0 * goal_rate_for_pace(4)).abs() < 0.0001);
-        let linear = GoalSpec { taper: TaperKind::Linear, reduction_units: 2.0, period_days: 4, ..goal() };
+        assert!(
+            (goal_opening_drop(goal(), 60.0 * 7.0) - 60.0 * goal_rate_for_pace(4)).abs() < 0.0001
+        );
+        let linear = GoalSpec {
+            taper: TaperKind::Linear,
+            reduction_units: 2.0,
+            period_days: 4,
+            ..goal()
+        };
         assert!((goal_opening_drop(linear, 60.0 * 7.0) - 0.5).abs() < 0.0001);
     }
 
@@ -525,12 +704,25 @@ pub(crate) mod tests {
         assert_eq!(goal_unit_cuts(40.0 * 7.0, 1), UNIT_CUTS.to_vec());
         assert_eq!(goal_unit_cuts(10.0 * 7.0, 1), vec![0.5, 1.0]);
         assert_eq!(goal_unit_cuts(15.0 * 7.0, 1), vec![0.5, 1.0, 1.5]);
-        assert_eq!(goal_unit_cuts(2.0 * 7.0, 1), vec![0.5], "however little is drunk, the smallest stands");
+        assert_eq!(
+            goal_unit_cuts(2.0 * 7.0, 1),
+            vec![0.5],
+            "however little is drunk, the smallest stands"
+        );
         assert_eq!(goal_unit_cuts(18.0 * 7.0, 4), UNIT_CUTS.to_vec());
     }
 
     fn linear() -> GoalSpec {
-        GoalSpec { is_enabled: true, taper: TaperKind::Linear, baseline_weekly: 70.0, reduction_units: 1.0, period_days: 7, start_day: START(), target_weekly: 0.0, ..goal() }
+        GoalSpec {
+            is_enabled: true,
+            taper: TaperKind::Linear,
+            baseline_weekly: 70.0,
+            reduction_units: 1.0,
+            period_days: 7,
+            start_day: START(),
+            target_weekly: 0.0,
+            ..goal()
+        }
     }
 
     #[test]
@@ -547,8 +739,15 @@ pub(crate) mod tests {
     #[test]
     fn linear_has_a_date_for_nothing_where_proportional_never_does() {
         let today = day_number(2026, 9, 20);
-        let landing = GoalSpec { start_day: today, ..linear() };
-        let easing = GoalSpec { taper: TaperKind::Proportional, start_day: today, ..linear() };
+        let landing = GoalSpec {
+            start_day: today,
+            ..linear()
+        };
+        let easing = GoalSpec {
+            taper: TaperKind::Proportional,
+            start_day: today,
+            ..linear()
+        };
         assert!(goal_projection(landing, today).target.is_some());
         assert!(goal_projection(easing, today).target.is_none());
     }
@@ -563,21 +762,46 @@ pub(crate) mod tests {
     fn linear_says_nothing_where_the_guideline_would_contradict_it() {
         assert!(goal_sharpens_below(linear()) < crate::units::units_weekly_guideline() / 7.0);
         assert!(!goal_sharpens_while_it_matters(linear(), 40.0 * 7.0));
-        let brisk = GoalSpec { period_days: 1, ..linear() };
+        let brisk = GoalSpec {
+            period_days: 1,
+            ..linear()
+        };
         assert_eq!(goal_sharpens_below(brisk), 10.0);
         assert!(goal_sharpens_while_it_matters(brisk, 40.0 * 7.0));
-        assert!(!goal_sharpens_while_it_matters(brisk, 10.0 * 7.0), "nothing to warn about at ten a day");
-        assert!(!goal_sharpens_while_it_matters(GoalSpec { taper: TaperKind::Proportional, ..brisk }, 40.0 * 7.0));
+        assert!(
+            !goal_sharpens_while_it_matters(brisk, 10.0 * 7.0),
+            "nothing to warn about at ten a day"
+        );
+        assert!(!goal_sharpens_while_it_matters(
+            GoalSpec {
+                taper: TaperKind::Proportional,
+                ..brisk
+            },
+            40.0 * 7.0
+        ));
     }
 
     /// A stepped taper quickens as it falls, so its dates come from the budget it actually follows, not from the pace
     /// it opened at.
     #[test]
     fn a_stepped_taper_is_projected_to_the_day_its_budget_crosses() {
-        let g = GoalSpec { is_enabled: true, taper: TaperKind::Dynamic, baseline_weekly: 40.0 * 7.0, target_weekly: 14.0, start_day: START(), ..goal() };
+        let g = GoalSpec {
+            is_enabled: true,
+            taper: TaperKind::Dynamic,
+            baseline_weekly: 40.0 * 7.0,
+            target_weekly: 14.0,
+            start_day: START(),
+            ..goal()
+        };
         let projection = goal_projection(g, START());
-        for (day, level) in [(projection.target.unwrap(), 2.0), (projection.stoppable.unwrap(), STOP_FROM / 7.0)] {
-            assert!(taper(&g, day - 1).unwrap().0 > level && taper(&g, day).unwrap().0 <= level, "{level} a day");
+        for (day, level) in [
+            (projection.target.unwrap(), 2.0),
+            (projection.stoppable.unwrap(), STOP_FROM / 7.0),
+        ] {
+            assert!(
+                taper(&g, day - 1).unwrap().0 > level && taper(&g, day).unwrap().0 <= level,
+                "{level} a day"
+            );
         }
         // Projected at the opening rung's pace all the way down, the stop date would be over a fortnight later.
         let opening_pace = (STOP_FROM / 7.0 / 40.0).ln() / (1.0 - goal_rate_for_pace(4)).ln();
@@ -587,10 +811,23 @@ pub(crate) mod tests {
     #[test]
     fn closed_form_tapers_project_where_their_formulas_say() {
         let today = day_number(2026, 9, 20);
-        let linear = GoalSpec { start_day: today, ..linear() };
-        assert_eq!(goal_projection(linear, today).target, Some(today + 70), "ten a day, a seventh of a unit off each day");
-        let proportional = GoalSpec { start_day: today, ..weekly() };
+        let linear = GoalSpec {
+            start_day: today,
+            ..linear()
+        };
+        assert_eq!(
+            goal_projection(linear, today).target,
+            Some(today + 70),
+            "ten a day, a seventh of a unit off each day"
+        );
+        let proportional = GoalSpec {
+            start_day: today,
+            ..weekly()
+        };
         let days = (2.0f64 / 10.0).ln() / (1.0 - goal_daily_cut(proportional)).ln();
-        assert_eq!(goal_projection(proportional, today).target, Some(today + days.ceil() as i64));
+        assert_eq!(
+            goal_projection(proportional, today).target,
+            Some(today + days.ceil() as i64)
+        );
     }
 }

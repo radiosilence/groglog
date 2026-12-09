@@ -112,24 +112,44 @@ fn mean(values: &[f64]) -> Option<f64> {
 fn means(readings: &[ReadingIn]) -> BTreeMap<i64, f64> {
     let mut grouped: BTreeMap<i64, Vec<f64>> = BTreeMap::new();
     for reading in readings {
-        grouped.entry(reading.night).or_default().push(reading.value);
+        grouped
+            .entry(reading.night)
+            .or_default()
+            .push(reading.value);
     }
-    grouped.into_iter().filter_map(|(night, values)| mean(&values).map(|m| (night, m))).collect()
+    grouped
+        .into_iter()
+        .filter_map(|(night, values)| mean(&values).map(|m| (night, m)))
+        .collect()
 }
 
 /// Each night's spans from the one device that recorded the most sleep that night.
 fn sleep_by_night(spans: &[SleepIn]) -> BTreeMap<i64, Vec<&SleepIn>> {
     let mut nights: BTreeMap<i64, BTreeMap<&str, Vec<&SleepIn>>> = BTreeMap::new();
     for span in spans {
-        nights.entry(span.night).or_default().entry(span.source.as_str()).or_default().push(span);
+        nights
+            .entry(span.night)
+            .or_default()
+            .entry(span.source.as_str())
+            .or_default()
+            .push(span);
     }
     nights
         .into_iter()
         .map(|(night, by_source)| {
-            let asleep = |spans: &Vec<&SleepIn>| spans.iter().filter(|s| s.stage != StageKind::Awake).map(|s| s.end - s.start).sum::<f64>();
+            let asleep = |spans: &Vec<&SleepIn>| {
+                spans
+                    .iter()
+                    .filter(|s| s.stage != StageKind::Awake)
+                    .map(|s| s.end - s.start)
+                    .sum::<f64>()
+            };
             let mut best: Option<Vec<&SleepIn>> = None;
             for (_, spans) in by_source {
-                if best.as_ref().is_none_or(|current| asleep(&spans) > asleep(current)) {
+                if best
+                    .as_ref()
+                    .is_none_or(|current| asleep(&spans) > asleep(current))
+                {
                     best = Some(spans);
                 }
             }
@@ -142,7 +162,12 @@ fn sleep_by_night(spans: &[SleepIn]) -> BTreeMap<i64, Vec<&SleepIn>> {
 /// it began, so a bedtime after midnight counts for the evening before. Sleeping rate uses only beats inside an asleep
 /// stage.
 #[uniffi::export]
-pub fn nights_build(hrv: Vec<ReadingIn>, resting_hr: Vec<ReadingIn>, sleep: Vec<SleepIn>, heart_rate: Vec<SampleIn>) -> Vec<NightRow> {
+pub fn nights_build(
+    hrv: Vec<ReadingIn>,
+    resting_hr: Vec<ReadingIn>,
+    sleep: Vec<SleepIn>,
+    heart_rate: Vec<SampleIn>,
+) -> Vec<NightRow> {
     let mut rows: BTreeMap<i64, NightRow> = BTreeMap::new();
     for (day, value) in means(&hrv) {
         night_row(&mut rows, day).hrv = Some(value);
@@ -166,7 +191,12 @@ pub fn nights_build(hrv: Vec<ReadingIn>, resting_hr: Vec<ReadingIn>, sleep: Vec<
             }
         }
         night_row(&mut rows, *day).sleep = Some(total);
-        asleep.extend(spans.iter().filter(|s| s.stage != StageKind::Awake).map(|s| (s.start, s.end, s.night)));
+        asleep.extend(
+            spans
+                .iter()
+                .filter(|s| s.stage != StageKind::Awake)
+                .map(|s| (s.start, s.end, s.night)),
+        );
     }
     asleep.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut samples = heart_rate;
@@ -189,7 +219,13 @@ pub fn nights_build(hrv: Vec<ReadingIn>, resting_hr: Vec<ReadingIn>, sleep: Vec<
 }
 
 fn night_row(rows: &mut BTreeMap<i64, NightRow>, day: i64) -> &mut NightRow {
-    rows.entry(day).or_insert(NightRow { day, hrv: None, resting_hr: None, sleeping_hr: None, sleep: None })
+    rows.entry(day).or_insert(NightRow {
+        day,
+        hrv: None,
+        resting_hr: None,
+        sleeping_hr: None,
+        sleep: None,
+    })
 }
 
 /// Each night's first sleep to its last, one span per night, for fetching the heart rate inside them.
@@ -199,10 +235,21 @@ pub fn nights_night_spans(sleep: Vec<SleepIn>) -> Vec<SpanOut> {
         .values()
         .filter(|night| !night.is_empty())
         .map(|night| {
-            let asleep: Vec<&&SleepIn> = night.iter().filter(|s| s.stage != StageKind::Awake).collect();
+            let asleep: Vec<&&SleepIn> = night
+                .iter()
+                .filter(|s| s.stage != StageKind::Awake)
+                .collect();
             SpanOut {
-                start: asleep.iter().map(|s| s.start).min_by(f64::total_cmp).unwrap_or(night[0].start),
-                end: asleep.iter().map(|s| s.end).max_by(f64::total_cmp).unwrap_or(night[0].end),
+                start: asleep
+                    .iter()
+                    .map(|s| s.start)
+                    .min_by(f64::total_cmp)
+                    .unwrap_or(night[0].start),
+                end: asleep
+                    .iter()
+                    .map(|s| s.end)
+                    .max_by(f64::total_cmp)
+                    .unwrap_or(night[0].end),
             }
         })
         .collect();
@@ -228,7 +275,9 @@ fn reading(row: &NightRow, kind: ReadingKind) -> Option<f64> {
 impl CoreNights {
     #[uniffi::constructor]
     pub fn new(rows: Vec<NightRow>) -> Self {
-        CoreNights { by_day: rows.into_iter().map(|row| (row.day, row)).collect() }
+        CoreNights {
+            by_day: rows.into_iter().map(|row| (row.day, row)).collect(),
+        }
     }
 
     pub fn first(&self) -> Option<i64> {
@@ -237,13 +286,23 @@ impl CoreNights {
 
     /// The latest night before this one with a reading, however long ago.
     pub fn last(&self, kind: ReadingKind, before: i64) -> Option<i64> {
-        self.by_day.iter().filter(|(day, row)| **day < before && reading(row, kind).is_some()).map(|(day, _)| *day).max()
+        self.by_day
+            .iter()
+            .filter(|(day, row)| **day < before && reading(row, kind).is_some())
+            .map(|(day, _)| *day)
+            .max()
     }
 
     /// The mean over a range of nights, or none if fewer than `minimum` have a reading.
     pub fn mean(&self, kind: ReadingKind, first: i64, last: i64, minimum: i64) -> Option<f64> {
-        let values: Vec<f64> = (first..=last).filter_map(|day| self.by_day.get(&day).and_then(|row| reading(row, kind))).collect();
-        if (values.len() as i64) >= minimum { mean(&values) } else { None }
+        let values: Vec<f64> = (first..=last)
+            .filter_map(|day| self.by_day.get(&day).and_then(|row| reading(row, kind)))
+            .collect();
+        if (values.len() as i64) >= minimum {
+            mean(&values)
+        } else {
+            None
+        }
     }
 }
 
@@ -255,7 +314,13 @@ mod tests {
     const FRIDAY: i64 = 100;
 
     fn span(night: i64, start_hour: f64, end_hour: f64, stage: StageKind, source: &str) -> SleepIn {
-        SleepIn { night, start: start_hour * HOUR, end: end_hour * HOUR, stage, source: source.into() }
+        SleepIn {
+            night,
+            start: start_hour * HOUR,
+            end: end_hour * HOUR,
+            stage,
+            source: source.into(),
+        }
     }
 
     fn night_of(rows: &[NightRow], day: i64) -> Option<NightRow> {
@@ -264,8 +329,25 @@ mod tests {
 
     #[test]
     fn several_readings_in_a_night_use_their_mean() {
-        let hrv = vec![ReadingIn { night: FRIDAY, value: 40.0 }, ReadingIn { night: FRIDAY, value: 50.0 }];
-        let rows = nights_build(hrv, vec![ReadingIn { night: FRIDAY, value: 58.0 }], vec![], vec![]);
+        let hrv = vec![
+            ReadingIn {
+                night: FRIDAY,
+                value: 40.0,
+            },
+            ReadingIn {
+                night: FRIDAY,
+                value: 50.0,
+            },
+        ];
+        let rows = nights_build(
+            hrv,
+            vec![ReadingIn {
+                night: FRIDAY,
+                value: 58.0,
+            }],
+            vec![],
+            vec![],
+        );
         assert_eq!(night_of(&rows, FRIDAY).unwrap().hrv, Some(45.0));
         assert_eq!(night_of(&rows, FRIDAY).unwrap().resting_hr, Some(58.0));
         assert!(night_of(&rows, FRIDAY - 1).is_none());
@@ -273,10 +355,27 @@ mod tests {
 
     #[test]
     fn too_few_nights_is_no_average() {
-        let rows = nights_build(vec![ReadingIn { night: FRIDAY - 3, value: 40.0 }, ReadingIn { night: FRIDAY - 2, value: 50.0 }], vec![], vec![], vec![]);
+        let rows = nights_build(
+            vec![
+                ReadingIn {
+                    night: FRIDAY - 3,
+                    value: 40.0,
+                },
+                ReadingIn {
+                    night: FRIDAY - 2,
+                    value: 50.0,
+                },
+            ],
+            vec![],
+            vec![],
+            vec![],
+        );
         let nights = CoreNights::new(rows);
         assert_eq!(nights.mean(ReadingKind::Hrv, FRIDAY - 6, FRIDAY, 3), None);
-        assert_eq!(nights.mean(ReadingKind::Hrv, FRIDAY - 6, FRIDAY, 2), Some(45.0));
+        assert_eq!(
+            nights.mean(ReadingKind::Hrv, FRIDAY - 6, FRIDAY, 2),
+            Some(45.0)
+        );
         assert_eq!(nights.first(), Some(FRIDAY - 3));
         assert_eq!(nights.last(ReadingKind::Hrv, FRIDAY), Some(FRIDAY - 2));
         assert_eq!(nights.last(ReadingKind::RestingHr, FRIDAY), None);
@@ -290,11 +389,25 @@ mod tests {
             span(FRIDAY, 25.0, 25.5, StageKind::Rem, "watch"),
             span(FRIDAY, 25.5, 25.75, StageKind::Awake, "watch"),
         ];
-        let night = night_of(&nights_build(vec![], vec![], spans, vec![]), FRIDAY).unwrap().sleep.unwrap();
-        assert_eq!((night.core, night.deep, night.rem, night.awake), (HOUR, HOUR, 0.5 * HOUR, 0.25 * HOUR));
+        let night = night_of(&nights_build(vec![], vec![], spans, vec![]), FRIDAY)
+            .unwrap()
+            .sleep
+            .unwrap();
+        assert_eq!(
+            (night.core, night.deep, night.rem, night.awake),
+            (HOUR, HOUR, 0.5 * HOUR, 0.25 * HOUR)
+        );
         assert_eq!(sleep_asleep(night), 2.5 * HOUR);
         assert!((sleep_rem_share(night).unwrap() - 0.2).abs() < 0.0001);
-        assert_eq!(sleep_rem_share(SleepRow { unstaged: 1.0, rem: 1.0, ..Default::default() }), None, "unstaged sleep reads as no REM");
+        assert_eq!(
+            sleep_rem_share(SleepRow {
+                unstaged: 1.0,
+                rem: 1.0,
+                ..Default::default()
+            }),
+            None,
+            "unstaged sleep reads as no REM"
+        );
     }
 
     #[test]
@@ -303,7 +416,10 @@ mod tests {
             span(FRIDAY, 23.0, 30.0, StageKind::Core, "watch"),
             span(FRIDAY, 23.0, 26.0, StageKind::Core, "phone"),
         ];
-        let night = night_of(&nights_build(vec![], vec![], spans, vec![]), FRIDAY).unwrap().sleep.unwrap();
+        let night = night_of(&nights_build(vec![], vec![], spans, vec![]), FRIDAY)
+            .unwrap()
+            .sleep
+            .unwrap();
         assert_eq!(night.core, 7.0 * HOUR);
     }
 
@@ -314,8 +430,17 @@ mod tests {
             span(FRIDAY, 24.0, 24.5, StageKind::Awake, "watch"),
             span(FRIDAY, 24.5, 26.0, StageKind::Deep, "watch"),
         ];
-        let beat = |hour: f64, value: f64| SampleIn { at: hour * HOUR, value };
-        let beats = vec![beat(22.0, 90.0), beat(23.5, 50.0), beat(24.25, 80.0), beat(25.0, 52.0), beat(27.0, 85.0)];
+        let beat = |hour: f64, value: f64| SampleIn {
+            at: hour * HOUR,
+            value,
+        };
+        let beats = vec![
+            beat(22.0, 90.0),
+            beat(23.5, 50.0),
+            beat(24.25, 80.0),
+            beat(25.0, 52.0),
+            beat(27.0, 85.0),
+        ];
         let night = night_of(&nights_build(vec![], vec![], spans, beats), FRIDAY).unwrap();
         assert_eq!(night.sleeping_hr, Some(51.0));
     }
@@ -329,7 +454,19 @@ mod tests {
             span(FRIDAY + 1, 47.0, 54.0, StageKind::Core, "watch"),
         ];
         let out = nights_night_spans(spans);
-        assert_eq!(out, vec![SpanOut { start: 23.0 * HOUR, end: 26.0 * HOUR }, SpanOut { start: 47.0 * HOUR, end: 54.0 * HOUR }]);
+        assert_eq!(
+            out,
+            vec![
+                SpanOut {
+                    start: 23.0 * HOUR,
+                    end: 26.0 * HOUR
+                },
+                SpanOut {
+                    start: 47.0 * HOUR,
+                    end: 54.0 * HOUR
+                }
+            ]
+        );
     }
 
     #[test]
