@@ -302,8 +302,9 @@ def review_attachment(path):
 
 def changelog_notes():
     """repo-tools' shared notes: the unreleased entries since the latest release, or that release's own when nothing
-    for testers is waiting, as plain text within App Store Connect's 4000 characters."""
-    return subprocess.run(["mise", "run", "-q", "changelog", "--notes"], check=True, capture_output=True, text=True).stdout.strip()
+    is unreleased, as plain text within App Store Connect's 4000 characters. Always the checkout's, whatever build it is
+    given."""
+    return subprocess.run(["mise", "run", "-q", "changelog", "--notes"], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
 def whats_new(build_number):
