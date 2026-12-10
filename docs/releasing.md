@@ -35,8 +35,10 @@ Until `APPLE_TEAM_ID` and `ASC_KEY` are set, the upload is skipped with a notice
 An internal TestFlight group with access to all builds hands each processed upload to its testers without anyone
 having to add it; internal testers must be App Store Connect users.
 
-Each CI build's What to Test is set from CHANGELOG.md: the section for `MARKETING_VERSION`, or Unreleased when there
-is none yet. `mise run store whats-new BUILD` sets it by hand.
+Each CI build's What to Test is `mise run changelog --notes`, the shared task from repo-tools: the unreleased entries
+since the latest release, or that release's own when nothing is unreleased, so a release's build shows the
+release, and `No changes for testers since X.` when only internal entries are. `mise run store whats-new BUILD` sets it
+by hand, from the checkout's changelog whichever build it names.
 
 Outside testers join through the public group's link, https://testflight.apple.com/join/GKQQyk7P. A build reaches them
 only once it has been added to that group and passed Apple's beta review, which the first build of each version needs.

@@ -94,7 +94,7 @@ jobs:
           ASC_KEY: ${{ secrets.ASC_KEY }}
         run: mise-tasks/testflight
 
-      # What testers see when they install the build: this version's changelog section, or Unreleased. Waits for
+      # What testers see when they install the build: the changelog since the latest release, or that release's. Waits for
       # processing. The build is already uploaded, so a failure here does not fail the run.
       - name: Set What to Test
         continue-on-error: true
