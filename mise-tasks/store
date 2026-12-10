@@ -13,7 +13,7 @@
     mise run store screenshots         retake the screenshots and replace the listing's set
     mise run store submit              attach this version's newest build and submit it for review
     mise run store withdraw            take the version out of review, to submit a newer build of it
-    mise run store whats-new BUILD     set a TestFlight build's What to Test from CHANGELOG.md
+    mise run store whats-new BUILD     set a TestFlight build's What to Test from the changelog
     mise run store review-attachment FILE   attach a file for App Review, such as a screen recording
 
 The version is MARKETING_VERSION in project.yml; `listing` and `submit` create it in App Store Connect when it doesn't
@@ -300,30 +300,17 @@ def review_attachment(path):
     print(f"Attached {f.name} for App Review")
 
 
-def changelog_notes(version):
-    """The version's CHANGELOG.md section as plain text, or Unreleased when it has none yet."""
-    text = subprocess.run(["mise", "run", "-q", "changelog", "--stdout"], check=True, capture_output=True, text=True).stdout
-    section = lambda heading: (m := re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.S | re.M)) and m.group(1).strip()
-    body = section(version) or section("Unreleased") or ""
-    # CI and tooling notes are of no interest to testers; section headings become plain labels.
-    body = re.sub(r"^### Internal\n.*?(?=^### |\Z)", "", body, flags=re.S | re.M)
-    body = re.sub(r"^### (.+)$", lambda m: m.group(1).upper(), body, flags=re.M)
-    body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body)
-    body = re.sub(r"\*\*|`", "", body)
-    body = re.sub(r"\n{3,}", "\n\n", body)
-    # App Store Connect caps the field at 4000 characters.
-    if len(body) > 4000:
-        body = body[:body.rfind("\n", 0, 3950)] + "\n\n…and more in CHANGELOG.md"
-    return body
+def changelog_notes():
+    """repo-tools' shared notes: the unreleased entries since the latest release, or that release's own when nothing
+    for testers is waiting, as plain text within App Store Connect's 4000 characters."""
+    return subprocess.run(["mise", "run", "-q", "changelog", "--notes"], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def whats_new(build_number):
     """Waits for the build to finish processing, then sets what testers see when they install it."""
     a = app()
     version = marketing_version()
-    text = changelog_notes(version)
-    if not text:
-        sys.exit(f"No changelog section for {version}")
+    text = changelog_notes()
     deadline = time.time() + 45 * 60
     while True:
         builds = get("/v1/builds", **{"filter[app]": a["id"], "filter[version]": build_number, "filter[preReleaseVersion.version]": version})["data"]
