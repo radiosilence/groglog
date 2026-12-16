@@ -495,13 +495,15 @@ jobs:
 
   # Every push that changes what the iOS app is built from uploads a build, a release or not: MARKETING_VERSION stays
   # and the build number (the time) rises, so testers always have main. A failed upload is retried alone, from
-  # testflight.yml's manual dispatch.
+  # testflight.yml's manual dispatch. A release's build also goes to the public TestFlight group.
   testflight:
     name: TestFlight
     # make-room, on a release, frees the macOS runners this waits for.
     needs: [changes, checks, make-room]
     if: ${{ !cancelled() && needs.checks.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.apple == 'true' }}
     uses: ./.github/workflows/testflight.yml
+    with:
+      public: ${{ needs.changes.outputs.release == 'true' }}
     secrets: inherit
 
   # The bundle the Android job built and signed, to Google Play's internal track, on every push that changes what the

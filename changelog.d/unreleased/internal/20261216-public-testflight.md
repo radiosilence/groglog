@@ -1,0 +1,1 @@
+- **A release goes to the public TestFlight group.** Its build is added to the group and submitted for beta review once processed, where before that was done by hand and the public link stayed on 1.1.1.
