@@ -1,0 +1,1 @@
+- **The comparison shows what only GrogLog does, and what others charge for.** [groglog.io/compare](https://groglog.io/compare/) adds AlcoGrip, Drinker's Helper, Accountable and Drylendar, compares free and paid apps in a table each, and covers tapering plans, budgets, widgets, the drink catalogue and health readings. Its facts are in one file, which the home page reads too.

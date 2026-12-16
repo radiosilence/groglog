@@ -98,8 +98,8 @@ CI checks what each pull request changes on Linux; every push to `main` also run
 
 ## Website
 
-`site/` is an axum app whose askama templates [sandō](https://github.com/radiosilence/sando) prerenders into `site/dist/`; nano-web serves the result from an image that jaritanet deploys. It is a cargo workspace of its own, so the apps' lockfile and checks do not include it. From `site/`, `mise run dev` serves it on 127.0.0.1:3000 and shows each change in the open page, and `mise run build` writes `dist/`.
+`site/` is an axum app whose askama templates [sandō](https://github.com/radiosilence/sando) prerenders into `site/dist/`; nano-web serves the result from an image that jaritanet deploys. Its pipeline, `.github/workflows/site.yml`, is separate from the apps', so publishing the site needs no app release or test run. It is a cargo workspace of its own, so the apps' lockfile and checks do not include it. From `site/`, `mise run dev` serves it on 127.0.0.1:3000 and shows each change in the open page, and `mise run build` writes `dist/`.
 
 - **`/privacy.html` and `/support.html` are permanent addresses.** Released versions of the apps and both store listings link to them.
 - **The privacy policy is one file, `site/templates/policy.html`.** The Android app packages it for Health Connect's permission screens, so it holds plain HTML and no template syntax.
-- **The comparison at `/compare/` carries the date it was checked.** Its facts come from each app's store listings, privacy policy and help pages; a change to a cell means checking its source again, and a full check moves the date.
+- **The comparison at `/compare/` carries the date it was checked.** Its facts are in `site/src/compare.rs`, which the home page's short table reads too. They come from each app's store listings, privacy policy and help pages; a change to a cell means checking its source again, and a full check moves the date. A feature the pages do not mention gets a dash rather than a “No”, since the app may have it.

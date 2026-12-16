@@ -62,13 +62,13 @@
     <section>
       <h2>What it does</h2>
       <ul class="details">
-        <li>Counts UK units, with prices and calories, from a catalogue of over eleven hundred drinks at their label strengths, from cask ale to Polish vodka.</li>
-        <li>Sets a gradual reduction plan within the limits in UK clinical guidance, and shows the budget it gives you each day.</li>
-        <li>Charts each week and month against the ones before, with your streaks and what it all cost.</li>
-        <li>Shows your heart rate, HRV and sleep from Apple Health against what you drank the evening before, if you allow it to.</li>
-        <li>Logs from the Lock Screen and Home Screen widgets, and from Shortcuts.</li>
-        <li>Syncs your log, goal and settings through your own iCloud account, so they come back on a new iPhone.</li>
-        <li>Exports your whole log whenever you want it: as a backup, or as a readable summary to share or to ask an assistant about.</li>
+        <li><strong>One tap to log.</strong> The first screen brings up what you usually drink at that time of day. Home Screen widgets log a drink without opening the app, and the iPhone's Lock Screen shows today against your budget.</li>
+        <li><strong>Over eleven hundred drinks.</strong> Cask ale to Polish vodka, at their label strengths, with prices and calories. Add your own if yours is missing.</li>
+        <li><strong>A plan for cutting down.</strong> Choose the pace, and your daily budget comes down with it. GrogLog shows the date you would reach your target, and warns you if the plan is faster than UK clinical guidance advises.</li>
+        <li><strong>Today, as it happens.</strong> What you have had so far, hour by hour, against yesterday and your usual day, with what is left of today's budget and what it has cost.</li>
+        <li><strong>Days, weeks and months.</strong> Each week and month charted against the ones before, with your dry days, your streaks and the days of the week you drink most.</li>
+        <li><strong>Your body, the morning after.</strong> Heart rate, HRV and sleep from Apple Health or Health Connect, shown against what you drank the evening before, if you allow it.</li>
+        <li><strong>A log that stays yours.</strong> It comes back on a new iPhone through your own iCloud account, and you can export all of it whenever you want, as a backup or as a readable summary.</li>
       </ul>
     </section>
 
@@ -79,18 +79,12 @@
           <tr><th scope="col">App</th><th scope="col">Price</th><th scope="col">Needs an account</th><th scope="col">Collects data</th></tr>
         </thead>
         <tbody>
-          <tr class="us"><th scope="row">GrogLog</th><td>Free</td><td>No</td><td>No</td></tr>
-          <tr><th scope="row">NHS Drink Free Days</th><td>Free</td><td>No</td><td>Yes, not linked to you</td></tr>
-          <tr><th scope="row">MyDrinkaware</th><td>Free</td><td>Yes</td><td>Yes, some linked to you</td></tr>
-          <tr><th scope="row">Try Dry</th><td>Free</td><td>Yes</td><td>Yes, some linked to you</td></tr>
-          <tr><th scope="row">Drink Less</th><td>Free</td><td>Not stated</td><td>Yes, linked to you</td></tr>
-          <tr><th scope="row">DrinkControl</th><td>Free, or from £11.99 a year</td><td>No</td><td>Yes, not linked to you</td></tr>
-          <tr><th scope="row">Reframe</th><td>From £67.99 a year</td><td>Yes</td><td>Yes, some linked to you</td></tr>
-          <tr><th scope="row">Sunnyside</th><td>£88.99 a year</td><td>Yes</td><td>Yes, linked to you</td></tr>
-          <tr><th scope="row">I Am Sober</th><td>Free, or from £29.99 a year</td><td>Not stated</td><td>Yes, linked to you</td></tr>
+{%- for (name, facts) in apps %}
+          <tr{% if loop.first %} class="us"{% endif %}><th scope="row">{{ name }}</th>{% for fact in facts %}<td>{{ fact.text }}{% if !fact.note.is_empty() %}<small>{{ fact.note }}</small>{% endif %}</td>{% endfor %}</tr>
+{%- endfor %}
         </tbody>
       </table>
-      <p class="more"><a href="/compare/">See the full comparison</a>, with what each app does and where these facts come from.</p>
+      <p class="more"><a href="/compare/">See the full comparison</a>, with what only GrogLog does and what others charge for.</p>
     </section>
 
     <section>
