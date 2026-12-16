@@ -2,10 +2,9 @@
 
 Every push to `main` that changes something the iOS app is built from, and whose run passes `Checks`, is archived,
 signed and uploaded to App Store Connect by `.github/workflows/testflight.yml`, which `ci-cd.yml` calls, and appears in
-TestFlight once Apple has processed it. The app's tests are not run again on `main`: its pull request ran them, and the
-macOS runners are shared with every other repository on the account, so each run takes at most one. A pull request
-takes one only when it changes something the iOS app is built from; the paths that do are the `apple` list in the
-workflow's `changes` job. `gh workflow run testflight.yml` uploads `main` again without a new commit. The listing and review submission
+TestFlight once Apple has processed it. The app's tests run first, on `main` alone: the
+macOS runners are shared with every other repository on the account, so a pull request takes none. The paths the iOS app
+is built from are the `apple` list in the workflow's `changes` job. `gh workflow run testflight.yml` uploads `main` again without a new commit. The listing and review submission
 are driven from the terminal by `mise run store` (`mise run store <command>`), so the App Store Connect website is
 needed only for what Apple offers no API for.
 
