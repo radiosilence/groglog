@@ -3,249 +3,94 @@
 {% block title %}How GrogLog compares with other drink trackers{% endblock %}
 
 {% block meta %}
-  <meta name="description" content="GrogLog beside NHS Drink Free Days, MyDrinkaware, Try Dry, Reframe and others: what each costs, what it does with your data, and how it helps you drink less.">
+  <meta name="description" content="GrogLog beside NHS Drink Free Days, MyDrinkaware, Try Dry, DrinkControl, Reframe, Sunnyside and others: what each costs, what it does with your data, and how it helps you drink less.">
   <link rel="canonical" href="{{ origin }}/compare/">
 {% endblock %}
+
+{% macro comparison(table) %}
+    <div class="compare" role="region" aria-label="{{ table.label }}" tabindex="0">
+      <table>
+        <caption>{{ table.label }}</caption>
+        <thead>
+          <tr>
+            <td></td>
+{%- for (name, url) in table.apps %}
+            <th scope="col"{% if loop.first %} class="us"{% endif %}><a href="{{ url }}">{{ name }}</a></th>
+{%- endfor %}
+          </tr>
+        </thead>
+{%- for group in table.groups %}
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="{{ table.apps.len() + 1 }}"><span>{{ group.name }}</span></th></tr>
+{%- for (question, cells) in group.rows %}
+          <tr>
+            <th scope="row">{{ question }}</th>
+{%- for cell in cells %}
+            <td{% if cell.us %} class="us"{% endif %}>
+              {%- if cell.text.is_empty() %}<span class="none" role="img" aria-label="Not mentioned">–</span>
+              {%- else if cell.text == "Yes" %}<span class="yes">Yes</span>
+              {%- else %}{{ cell.text }}
+              {%- endif %}
+              {%- if !cell.note.is_empty() %}<small>{{ cell.note }}</small>{% endif %}</td>
+{%- endfor %}
+          </tr>
+{%- endfor %}
+        </tbody>
+{%- endfor %}
+      </table>
+    </div>
+{% endmacro %}
 
 {% block body %}
   <main class="page">
     <div class="wrap">
       <a class="back" href="/">← GrogLog</a>
       <h1>How GrogLog compares</h1>
-      <p>There are several good apps for drinking less, and the right one is the one you will keep using. This table sets GrogLog beside the best known, starting with what each costs and what happens to what you tell it.</p>
-    </div>
+      <p>GrogLog is free, needs no account, and collects nothing about you. It includes features that other apps charge for, and some that we did not find described by any of them.</p>
 
-    <div class="compare" role="region" aria-label="Comparison table" tabindex="0">
-      <table>
-        <caption>GrogLog and eight other apps for drinking less</caption>
+      <h2>What we found only in GrogLog</h2>
+      <p>We read what twelve other apps say about themselves. None of them describes these:</p>
+      <ul class="details">
+        <li><strong>A daily budget that comes down by itself.</strong> Choose the pace, and each step leaves a little less for the day. GrogLog shows the date you would reach your target, and warns you if the plan is faster than UK clinical guidance advises.</li>
+        <li><strong>Today, as it happens.</strong> Your drinks build up as a line through the day, beside yesterday and your usual day, with what is left of today's budget.</li>
+        <li><strong>Your usual drinks, when you usually have them.</strong> The first screen brings up what you tend to drink on that day of the week at that hour, and one tap logs it.</li>
+        <li><strong>Your heart rate beside what you drank.</strong> If your watch records it, you can see how your heart rate and sleep changed after an evening's drinking, and after an evening without.</li>
+      </ul>
+      <p>GrogLog is also the only one of the thirteen whose developer declares to Apple that the app collects no data.</p>
+
+      <h2>Free here, paid for elsewhere</h2>
+      <table class="brief">
         <thead>
-          <tr>
-            <td></td>
-            <th scope="col" class="us"><a href="/">GrogLog</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/nhs-drink-free-days/id1196694906">NHS Drink Free Days</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/mydrinkaware-alcohol-tracker/id901389586">MyDrinkaware</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/try-dry-the-dry-january-app/id1441293755">Try Dry</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/drink-less/id1020579244">Drink Less</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/drinkcontrol-alcohol-tracker/id456207840">DrinkControl</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/reframe-drink-less-thrive/id1485756576">Reframe</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/sunnyside-drink-less-alcohol/id1593489083">Sunnyside</a></th>
-            <th scope="col"><a href="https://apps.apple.com/gb/app/i-am-sober/id672904239">I Am Sober</a></th>
-          </tr>
+          <tr><th scope="col">Included in GrogLog</th><th scope="col">Where it costs money</th></tr>
         </thead>
         <tbody>
-          <tr class="group"><th scope="rowgroup" colspan="10"><span>Cost</span></th></tr>
-          <tr>
-            <th scope="row">Price</th>
-            <td class="us">Free</td>
-            <td>Free</td>
-            <td>Free</td>
-            <td>Free</td>
-            <td>Free</td>
-            <td>Free<small>Premium from £11.99 a year</small></td>
-            <td>From £67.99 a year<small>after a 7-day trial</small></td>
-            <td>£88.99 a year<small>Premium is £299</small></td>
-            <td>Free<small>Sober Plus from £29.99 a year</small></td>
-          </tr>
-          <tr>
-            <th scope="row">Who makes it</th>
-            <td class="us">One developer<small>the source code is public</small></td>
-            <td>UK government</td>
-            <td>Charity<small>funded by donations, including from alcohol companies</small></td>
-            <td>Charity<small>Alcohol Change UK</small></td>
-            <td>University researchers</td>
-            <td>Company</td>
-            <td>Company</td>
-            <td>Company</td>
-            <td>Company</td>
-          </tr>
-        </tbody>
-        <tbody>
-          <tr class="group"><th scope="rowgroup" colspan="10"><span>Privacy</span></th></tr>
-          <tr>
-            <th scope="row">Needs an account</th>
-            <td class="us">No</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Not stated</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Not stated</td>
-          </tr>
-          <tr>
-            <th scope="row">Where your log is kept</th>
-            <td class="us">On your phone<small>and in your own iCloud, if you sync</small></td>
-            <td>On your phone<small>anonymous activity is sent to the NHS</small></td>
-            <td>With your Drinkaware account</td>
-            <td>On a server in the UK<small>the app needs a connection</small></td>
-            <td>Sent to the researchers<small>you can opt out</small></td>
-            <td>On your phone</td>
-            <td>With your Reframe account</td>
-            <td>With your Sunnyside account<small>not shared with advertisers</small></td>
-            <td>On a server in the USA</td>
-          </tr>
-          <tr>
-            <th scope="row">Developer collects data</th>
-            <td class="us">No</td>
-            <td>Yes<small>not linked to you</small></td>
-            <td>Yes<small>some linked to you</small></td>
-            <td>Yes<small>some linked to you</small></td>
-            <td>Yes<small>linked to you</small></td>
-            <td>Yes<small>not linked to you</small></td>
-            <td>Yes<small>some linked to you</small></td>
-            <td>Yes<small>linked to you</small></td>
-            <td>Yes<small>linked to you</small></td>
-          </tr>
-          <tr>
-            <th scope="row">May track you across other companies’ apps and websites</th>
-            <td class="us">No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>No</td>
-            <td>No</td>
-          </tr>
-        </tbody>
-        <tbody>
-          <tr class="group"><th scope="rowgroup" colspan="10"><span>What it does</span></th></tr>
-          <tr>
-            <th scope="row">What you record</th>
-            <td class="us">Each drink, with units, calories and cost<small>from a list of over 1,100 drinks, or add your own</small></td>
-            <td>Drinks and drink-free days</td>
-            <td>Drinks, units, calories and sleep quality</td>
-            <td>Drinks, units, calories and money saved</td>
-            <td>Drinks and a daily mood diary</td>
-            <td>Drinks, units, calories and cost</td>
-            <td>Drinks, alongside a 160-day course</td>
-            <td>Drinks, in the app or by text message</td>
-            <td>Sober days</td>
-          </tr>
-          <tr>
-            <th scope="row">How it helps</th>
-            <td class="us">A daily budget that comes down gradually</td>
-            <td>Pledges to take days off</td>
-            <td>Goals and drink-free days</td>
-            <td>Goals, planned drinking and badges</td>
-            <td>Goals, plans and games</td>
-            <td>Low-risk limits and dry-day streaks</td>
-            <td>Lessons, meditations and games</td>
-            <td>A plan for each week</td>
-            <td>A daily pledge to stay sober</td>
-          </tr>
-          <tr>
-            <th scope="row">Charts of your progress</th>
-            <td class="us">Yes</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes<small>longer periods with Premium</small></td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>No</td>
-          </tr>
-          <tr>
-            <th scope="row">Home Screen widgets</th>
-            <td class="us">Yes</td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes<small>with Premium</small></td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-          </tr>
-          <tr>
-            <th scope="row">Works with your phone’s health app</th>
-            <td class="us">Yes<small>shows heart rate and sleep beside what you drank</small></td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes<small>adds units and calories to Apple Health</small></td>
-            <td>Yes<small>reads activity and sleep</small></td>
-            <td>No</td>
-            <td>No</td>
-          </tr>
-          <tr>
-            <th scope="row">Reminders</th>
-            <td class="us">No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>No</td>
-            <td>Yes<small>with Premium</small></td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>No</td>
-          </tr>
-          <tr>
-            <th scope="row">Coaching or community</th>
-            <td class="us">No</td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes<small>coaching by email</small></td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes<small>both; one-to-one coaching costs extra</small></td>
-            <td>Yes<small>both</small></td>
-            <td>Yes<small>community</small></td>
-          </tr>
-          <tr>
-            <th scope="row">Export your log</th>
-            <td class="us">Yes</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>No</td>
-            <td>No</td>
-            <td>Yes<small>with Premium</small></td>
-            <td>No</td>
-            <td>No</td>
-            <td>No</td>
-          </tr>
-        </tbody>
-        <tbody>
-          <tr class="group"><th scope="rowgroup" colspan="10"><span>Phones</span></th></tr>
-          <tr>
-            <th scope="row">iPhone</th>
-            <td class="us">iOS 26 or later</td>
-            <td>iOS 15 or later</td>
-            <td>iOS 17 or later</td>
-            <td>iOS 16.4 or later</td>
-            <td>iOS 14 or later</td>
-            <td>iOS 17.4 or later</td>
-            <td>iOS 16.4 or later</td>
-            <td>iOS 15.1 or later</td>
-            <td>iOS 15.1 or later</td>
-          </tr>
-          <tr>
-            <th scope="row">Android</th>
-            <td class="us">Yes<small>direct download, not on Google Play</small></td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>No</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes</td>
-            <td>Yes</td>
-          </tr>
+          <tr><th scope="row">Help with cutting down, alongside your log</th><td>Reframe, from £67.99 a year, and Sunnyside, £88.99 a year</td></tr>
+          <tr><th scope="row">Home Screen widgets</th><td>DrinkControl Premium, from £11.99 a year</td></tr>
+          <tr><th scope="row">Charts of earlier weeks, months and years</th><td>DrinkControl Premium</td></tr>
+          <tr><th scope="row">Adding your own drinks and sizes</th><td>DrinkControl Premium</td></tr>
+          <tr><th scope="row">Exporting your log</th><td>DrinkControl Premium</td></tr>
+          <tr><th scope="row">Getting your log back on a new phone</th><td>DrinkControl Premium, and Sober Plus in I Am Sober, from £29.99 a year</td></tr>
         </tbody>
       </table>
+
+      <h2>Beside the free apps</h2>
     </div>
+{% call comparison(free) %}{% endcall %}
 
     <div class="wrap">
-      <p class="note">Checked on 16 December 2026 against each app's UK App Store and Google Play listings, and the privacy policies and help pages we could find. What developers collect, and whether they track you, is what they declare to Apple. Prices are the lowest yearly ones listed and may differ in the app. “Not stated” means we could not find an answer. Under “What it does”, “No” means that none of those pages mentions it. If something is wrong or out of date, please email <a href="mailto:support@groglog.io">support@groglog.io</a>.</p>
+      <h2>Beside the paid apps</h2>
+      <p>These are bought outright, need a subscription, or keep some features for people who pay.</p>
+    </div>
+{% call comparison(paid) %}{% endcall %}
+
+    <div class="wrap">
+      <p class="note">Checked on {{ checked }} against each app's UK App Store and Google Play listings, and the privacy policies and help pages we could find. A dash means that none of those pages mentions it, so the app may still do it. “Not stated” means we could not find an answer. What developers collect, and whether they track you, is what they declare to Apple. Subscription prices are the lowest yearly ones listed and may differ in the app. If something is wrong or out of date, please email <a href="mailto:support@groglog.io">support@groglog.io</a>.</p>
 
       <h2>When another app may suit you better</h2>
-      <p>GrogLog has no coaching, no community and no reminders. If you would like people alongside you, Reframe and Sunnyside offer both, and I Am Sober has a large community for people who are stopping altogether.</p>
+      <p>GrogLog has no coaching, no community and no reminders. If you would like people alongside you, Reframe and Sunnyside offer coaching and a community, and I Am Sober has a large community for people who are stopping altogether.</p>
+      <p>GrogLog has no Apple Watch app. AlcoGrip does, and like GrogLog it keeps your log on your phone with no account. It costs £2.99 once, and works with limits that you set yourself.</p>
       <p>On iPhone, GrogLog needs iOS 26. If yours is older, NHS Drink Free Days is free, needs no account and runs on earlier versions.</p>
-      <p>If you are dependent on alcohol, no app is a substitute for medical help, and stopping suddenly can be dangerous. Please speak to your GP or <a href="https://www.nhs.uk/live-well/alcohol-advice/alcohol-support/">an alcohol support service</a> first.</p>
+      <p>GrogLog does not provide medical advice, and its plans are there to help you follow one agreed with your GP or an alcohol service. If you are dependent on alcohol, stopping suddenly can be dangerous. Please speak to your GP or <a href="https://www.nhs.uk/live-well/alcohol-advice/alcohol-support/">an alcohol support service</a> first.</p>
     </div>
   </main>
 {% endblock %}

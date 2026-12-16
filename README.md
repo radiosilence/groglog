@@ -102,4 +102,4 @@ CI checks what each pull request changes on Linux; every push to `main` also run
 
 - **`/privacy.html` and `/support.html` are permanent addresses.** Released versions of the apps and both store listings link to them.
 - **The privacy policy is one file, `site/templates/policy.html`.** The Android app packages it for Health Connect's permission screens, so it holds plain HTML and no template syntax.
-- **The comparison at `/compare/` carries the date it was checked.** Its facts come from each app's store listings, privacy policy and help pages; a change to a cell means checking its source again, and a full check moves the date.
+- **The comparison at `/compare/` carries the date it was checked.** Its facts are in `site/src/compare.rs`, which the home page's short table reads too. They come from each app's store listings, privacy policy and help pages; a change to a cell means checking its source again, and a full check moves the date. A feature the pages do not mention gets a dash rather than a “No”, since the app may have it.

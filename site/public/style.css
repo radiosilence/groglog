@@ -7,6 +7,7 @@
   --paper: #fbf8f3;
   --card: #ffffff;
   --line: #ece6dc;
+  --yes: #17785f;
   color-scheme: light dark;
 }
 
@@ -17,6 +18,7 @@
     --paper: #14120f;
     --card: #1e1b17;
     --line: #2d2924;
+    --yes: #33bd99;
   }
 }
 
@@ -88,7 +90,10 @@ footer a { margin-right: 1rem; }
 .compare .group span { position: sticky; left: 1.25rem; }
 .compare .us { background: var(--card); font-weight: 600; }
 .compare thead .us { box-shadow: inset 0 3px var(--grog); }
-.compare small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+/* Only from the third group on: in Cost and Privacy, a “Yes” is not a point in an app's favour. */
+.compare tbody:nth-of-type(n+3) .yes { color: var(--yes); font-weight: 600; }
+.compare .none { color: var(--muted); }
+:is(.compare, .brief) small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
 /* The home page's short version of the comparison. */
 .brief { width: 100%; max-width: 52rem; border-collapse: collapse; line-height: 1.4; }
 .brief :is(th, td) { padding: 0.6rem 0.75rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }

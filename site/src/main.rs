@@ -1,6 +1,8 @@
 //! groglog.io. Every page is rendered once at startup and served from memory;
 //! `sdo build` crawls the result into `dist/`.
 
+mod compare;
+
 use askama::Template;
 use axum::Router;
 use axum::response::Html;
@@ -14,6 +16,7 @@ sando::include_config!();
 struct Index<'a> {
     assets: &'a Assets,
     origin: &'a str,
+    apps: Vec<(&'static str, [compare::Cell; 3])>,
 }
 
 #[derive(Template)]
@@ -21,6 +24,9 @@ struct Index<'a> {
 struct Compare<'a> {
     assets: &'a Assets,
     origin: &'a str,
+    checked: &'a str,
+    free: compare::Table,
+    paid: compare::Table,
 }
 
 #[derive(Template)]
@@ -43,8 +49,26 @@ async fn main() -> anyhow::Result<()> {
     let origin = ORIGIN;
     // The apps and their store listings link to /privacy.html and /support.html, so those addresses are permanent.
     let pages = [
-        ("/", Index { assets, origin }.render()?),
-        ("/compare/", Compare { assets, origin }.render()?),
+        (
+            "/",
+            Index {
+                assets,
+                origin,
+                apps: compare::brief(),
+            }
+            .render()?,
+        ),
+        (
+            "/compare/",
+            Compare {
+                assets,
+                origin,
+                checked: compare::CHECKED,
+                free: compare::free(),
+                paid: compare::paid(),
+            }
+            .render()?,
+        ),
         ("/privacy.html", Privacy { assets, origin }.render()?),
         ("/support.html", Support { assets, origin }.render()?),
     ];
