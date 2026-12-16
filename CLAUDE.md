@@ -34,8 +34,9 @@ One workflow, `.github/workflows/ci-cd.yml`. Its `changes` job works out from th
 (`rust`, `apple`, `android`, `site`), and each job runs only for its domain, so most jobs on most pull requests are
 skipped; a skipped job passes. `Checks` needs every CI job and is the only status the ruleset requires. On main, CD runs
 after `Checks`: TestFlight, Google Play's internal track, the site's image and deployment, and, for a release, the
-GitHub release. The macOS runners are few and shared across the account, so a run takes at most one: the iOS tests on a
-pull request, the TestFlight archive on main.
+GitHub release. A pull request runs the checks on Linux and builds nothing, since the macOS runners are few and shared
+across the account: the iOS tests, the Android bundle and the site's image run on main, and the TestFlight archive
+follows the iOS tests there.
 
 A domain is an allowlist of paths in `changes`, and anything under `.github/` counts for every domain. A new top-level
 directory is invisible until it is added to the domains it belongs to. `mise.toml` and `project.yml` are read by both

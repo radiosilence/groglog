@@ -258,15 +258,14 @@ jobs:
       - run: cargo test --locked -p groglog-core
       - run: cargo clippy --locked -p groglog-core --all-targets -- -D warnings
 
-  # The iOS app's tests, on the simulator. Off main only: the account's macOS runners are few and shared, so each run
-  # takes at most one, and on main that one archives the app for TestFlight, which compiles everything the tests
-  # would. A pull request's run is what tests the app.
+  # The iOS app's tests, on the simulator. Never on a pull request, which takes no macOS runner: main tests the app, and
+  # `testflight` uploads it only once they have passed.
   apple:
     name: iOS
     # GitHub carries Xcode 27 only on its own image, not on macos-26, and the App Store requires the iOS 27 SDK.
     runs-on: xcode-27
     needs: changes
-    if: needs.changes.outputs.apple == 'true' && github.ref != 'refs/heads/main'
+    if: needs.changes.outputs.apple == 'true' && github.event_name != 'pull_request'
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -283,8 +282,9 @@ jobs:
       - name: Test
         run: mise-tasks/ci-test
 
-  # Tests and builds the app as it ships. Off pull requests, on main, it is signed with the upload key and also builds
-  # the APK; CD uploads the bundle to Google Play and attaches the APK to a release, rather than building either again.
+  # Tests the app, which is all a pull request does, and otherwise builds it as it ships. On main the build is signed
+  # with the upload key and includes the APK; CD uploads the bundle to Google Play and attaches the APK to a release,
+  # rather than building either again.
   android:
     name: Android
     runs-on: ubuntu-latest
@@ -350,7 +350,8 @@ jobs:
           ANDROID_UPLOAD_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_UPLOAD_KEY_PASSWORD || '' }}
           MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
-          tasks=(:app:testDebugUnitTest :app:bundleRelease)
+          tasks=(:app:testDebugUnitTest)
+          [ "$GITHUB_EVENT_NAME" != pull_request ] && tasks+=(:app:bundleRelease)
           [ "$MAIN" = true ] && tasks+=(:app:assembleRelease)
           ./gradlew "${tasks[@]}" -PversionCode="$VERSION_CODE"
 
@@ -373,6 +374,7 @@ jobs:
           echo "APK=$apk" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: github.event_name != 'pull_request'
         with:
           name: bundle
           path: android/app/build/outputs/bundle/release/app-release.aab
@@ -386,7 +388,7 @@ jobs:
           retention-days: ${{ needs.changes.outputs.release == 'true' && 90 || 7 }}
 
   # groglog.io, prerendered: site/ is an axum app that sdo builds, runs and crawls into site/dist/. A link to a page
-  # that does not exist fails the crawl.
+  # that does not exist fails the crawl. The image is built on main alone, in `site-image`.
   site:
     name: Site
     runs-on: ubuntu-latest
