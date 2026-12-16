@@ -16,9 +16,6 @@ import cc.blit.groglog.ui.setup.DrinkEditorViewModel
 import cc.blit.groglog.ui.setup.GoalViewModel
 import cc.blit.groglog.ui.setup.Notice
 import cc.blit.groglog.ui.setup.SetupViewModel
-import cc.blit.groglog.ui.shared.moneyDigits
-import cc.blit.groglog.ui.shared.moneyValue
-import cc.blit.groglog.ui.shared.parseDecimal
 import cc.blit.groglog.model.DayKey
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -266,8 +263,8 @@ class SetupTests {
         val database = database()
         val model = editor(database, prefs())
         model.name.setTextAndPlaceCursorAtEnd("Hepcat")
-        model.strength.setTextAndPlaceCursorAtEnd("4.6")
-        model.price.setTextAndPlaceCursorAtEnd("690")
+        model.setStrength(4.6)
+        model.setPrice(6.9)
         assertTrue(model.save())
         val drink = database.rows().drinks().single()
         assertEquals(4.6, drink.abv, 0.0)
@@ -280,7 +277,7 @@ class SetupTests {
         model.setCategory(DrinkCategory.RED_WINE)
         assertEquals(Vessel.WINE_GLASS, model.draft.value!!.vessel)
         assertEquals(125.0, model.draft.value!!.volumeMl, 0.0)
-        assertEquals(12.0, parseDecimal(model.strength.text)!!, 0.0)
+        assertEquals(12.0, model.draft.value!!.abv, 0.0)
     }
 
     @Test fun aCorrectedStrengthCarriesToEverythingLoggedAsTheDrink() = runBlocking {
@@ -293,8 +290,8 @@ class SetupTests {
 
         val model = editor(database, prefs, drink.id)
         model.setCategory(DrinkCategory.STOUT)
-        assertEquals("An existing drink keeps its strength when its type changes", 46.0, parseDecimal(model.strength.text)!!, 0.0)
-        model.strength.setTextAndPlaceCursorAtEnd("4.6")
+        assertEquals("An existing drink keeps its strength when its type changes", 46.0, model.draft.value!!.abv, 0.0)
+        model.setStrength(4.6)
         assertTrue(model.save())
 
         assertEquals(2.6, database.rows().days().single().units, 0.05)
@@ -311,18 +308,11 @@ class SetupTests {
         val model = editor(database, prefs, drink.id)
         assertEquals(1, model.timesLogged.first { it == 1 })
         model.name.setTextAndPlaceCursorAtEnd("Hepcat (can)")
-        model.strength.setTextAndPlaceCursorAtEnd("5")
+        model.setStrength(5.0)
         assertTrue(model.saveAsNew())
 
         assertEquals(4.6, database.rows().drink(drink.id)!!.abv, 0.0)
         assertEquals(listOf("Hepcat", "Hepcat (can)"), database.rows().drinks().map { it.name }.sorted())
-    }
-
-    @Test fun moneyFillsFromThePenceUp() {
-        assertEquals(1.5, moneyValue("150", "GBP"), 0.0)
-        assertEquals(150.0, moneyValue("150", "JPY"), 0.0)
-        assertEquals("690", moneyDigits(6.9, "GBP"))
-        assertEquals(0.0, moneyValue("", "EUR"), 0.0)
     }
 
     // The goal editor
@@ -333,14 +323,14 @@ class SetupTests {
         val prefs = prefs()
         // A day apart is not offered above 15 units a day.
         prefs.setGoal(Goal(isEnabled = true, taper = Taper.PROPORTIONAL, baselineWeekly = 140.0, periodDays = 1))
-        assertEquals(3, goalEditor(prefs).goal!!.periodDays)
+        assertEquals(3, goalEditor(prefs).draft.value!!.periodDays)
     }
 
     @Test fun aGoalThatWasOffOpensSwitchedOnAndStartingNow() = runBlocking {
         val prefs = prefs()
         prefs.setGoal(Goal(isEnabled = false, start = Instant.parse("2020-01-01T12:00:00Z")))
         val model = goalEditor(prefs)
-        val goal = model.goal!!
+        val goal = model.draft.value!!
         assertTrue(goal.isEnabled)
         assertTrue(goal.start.isAfter(Instant.now().minusSeconds(60)))
     }
@@ -349,42 +339,34 @@ class SetupTests {
         val prefs = prefs()
         prefs.setGoal(Goal(isEnabled = true, taper = Taper.PROPORTIONAL, baselineWeekly = 70.0, periodDays = 1))
         val model = goalEditor(prefs)
-        assertEquals(1, model.goal!!.periodDays)
+        assertEquals(1, model.draft.value!!.periodDays)
 
-        // While typing nothing moves; it settles when editing ends.
-        model.from.setTextAndPlaceCursorAtEnd("30")
-        assertEquals(1, model.goal!!.periodDays)
-        model.settle()
-        assertEquals(4, model.goal!!.periodDays)
-        assertEquals(210.0, model.goal!!.baselineWeekly, 0.0)
+        model.setFrom(30.0)
+        assertEquals(4, model.draft.value!!.periodDays)
+        assertEquals(210.0, model.draft.value!!.baselineWeekly, 0.0)
     }
 
     @Test fun aLinearCutTooLargeForTheStartingFigureIsNotKept() = runBlocking {
         val prefs = prefs()
         prefs.setGoal(Goal(isEnabled = true, taper = Taper.LINEAR, baselineWeekly = 70.0, reductionUnits = 1.0, periodDays = 1))
         val model = goalEditor(prefs)
-        assertEquals(1.0, model.goal!!.reductionUnits, 0.0)
-        model.from.setTextAndPlaceCursorAtEnd("6")
-        model.settle()
-        assertEquals(1, model.goal!!.periodDays)
-        assertEquals(0.5, model.goal!!.reductionUnits, 0.0)
+        assertEquals(1.0, model.draft.value!!.reductionUnits, 0.0)
+        model.setFrom(6.0)
+        assertEquals(1, model.draft.value!!.periodDays)
+        assertEquals(0.5, model.draft.value!!.reductionUnits, 0.0)
     }
 
     @Test fun theRecentAverageIsRoundedToAWholeUnitADay() = runBlocking {
         val model = goalEditor(prefs())
         model.useRecent(30.486 * 7)
-        assertEquals(210.0, model.goal!!.baselineWeekly, 0.0)
-        assertEquals(30.0, parseDecimal(model.from.text)!!, 0.0)
+        assertEquals(210.0, model.draft.value!!.baselineWeekly, 0.0)
     }
 
-    @Test fun aGoalNeedsAStartingFigure() = runBlocking {
+    @Test fun theGoalsFiguresAreSavedPerWeek() = runBlocking {
         val prefs = prefs()
         val model = goalEditor(prefs)
-        model.from.setTextAndPlaceCursorAtEnd("")
-        assertFalse(model.canSave)
-        model.from.setTextAndPlaceCursorAtEnd("12")
-        model.target.setTextAndPlaceCursorAtEnd("2")
-        assertTrue(model.canSave)
+        model.setFrom(12.0)
+        model.setTarget(2.0)
         model.save()
         assertEquals(84.0, prefs.current().goal.baselineWeekly, 0.0)
         assertEquals(14.0, prefs.current().goal.targetWeekly, 0.0)

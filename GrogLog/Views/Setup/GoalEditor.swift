@@ -27,9 +27,8 @@ struct GoalEditor: View {
         // Every taper counts down from the baseline, so it sets the size of their steps.
         let from = goal.baselineWeekly
         // Amounts are stored per week but people think in a day's drinking, whatever the taper's pace.
-        let per = "u/day"
         let amount = { (weekly: Double) in "\((weekly / 7).unitsText) u/day" }
-        let perPeriod = { (keyPath: WritableKeyPath<Goal, Double>) in
+        let perDay = { (keyPath: WritableKeyPath<Goal, Double>) in
             Binding(get: { goal[keyPath: keyPath] / 7 }, set: { goal[keyPath: keyPath] = $0 * 7 })
         }
 
@@ -70,24 +69,20 @@ struct GoalEditor: View {
                     }
                 }
                 Group {
-                    NumberRow(label: "From", value: perPeriod(\.baselineWeekly), suffix: per, onEditingEnded: settle)
+                    NumberRow("From", value: perDay(\.baselineWeekly), as: .dailyUnits(canBeZero: false))
                     // Rounded to the nearest unit a day, since a figure such as 30.486 is not useful to plan from.
                     if let recent {
                         let rounded = (recent / 7).rounded() * 7
                         if abs(rounded - goal.baselineWeekly) > 0.5 {
-                            Button("Use my last 4 weeks (\(amount(rounded)))") {
-                                goal.baselineWeekly = rounded
-                                settle()
-                            }
+                            Button("Use my last 4 weeks (\(amount(rounded)))") { goal.baselineWeekly = rounded }
                         }
                     }
                     DatePicker("Starting", selection: $goal.start, displayedComponents: .date)
                 }
-                // Options grey out while typing, so the narrowing is visible. Moving the selection
-                // waits until editing ends, or for a change that is not typing. See `settle`.
                 .onChange(of: goal.taper, initial: true) { settle() }
                 .onChange(of: goal.periodDays) { settle() }
-                NumberRow(label: "Down to", value: perPeriod(\.targetWeekly), suffix: per)
+                .onChange(of: goal.baselineWeekly) { settle() }
+                NumberRow("Down to", value: perDay(\.targetWeekly), as: .dailyUnits(canBeZero: true))
                 BurndownPreview(goal: goal, ledger: ledger)
                 ProjectionRow(ledger: ledger, goal: goal)
                 if goal.isFasterThanSafe {

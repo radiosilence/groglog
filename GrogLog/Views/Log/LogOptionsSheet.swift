@@ -49,16 +49,14 @@ struct LogOptionsSheet: View {
                 Section {
                     ChipRow(options: base.drink.sizes(including: ServeSize(base.vessel, base.volumeMl)), selection: $size) { $0.label }
                     if base.drink.category != .units {
-                        NumberRow(label: "Strength", value: Binding(get: { strength }, set: { abv = $0 }), suffix: "% ABV")
-                        NumberRow(label: "Units each", value: Binding(
-                            get: { (Units.of(ml: size.ml, abv: strength) * 10).rounded() / 10 },
+                        NumberRow("Strength", value: Binding(get: { strength }, set: { abv = $0 }), as: .strength)
+                        NumberRow("Units each", value: Binding(
+                            get: { Units.of(ml: size.ml, abv: strength) },
                             set: { abv = $0 * 1000 / size.ml }
-                        ), suffix: "u")
+                        ), as: .units(max: Units.of(ml: size.ml, abv: 100)))
                     }
-                    // Placed under the size, since the size sets the price. Re-created when the drink or the size
-                    // changes, so it shows the new usual price.
-                    MoneyField(label: "Price", value: Binding(get: { price ?? usualPrice }, set: { price = $0 }), currency: prefs.currency)
-                        .id("\(choice.id)|\(Int(size.ml))")
+                    // Placed under the size, since the size sets the price.
+                    NumberRow("Price", value: Binding(get: { price ?? usualPrice }, set: { price = $0 }), as: .money(prefs.currency))
                     Stepper("How many: \(count)", value: $count, in: 1...12)
                     if day == ledger.today {
                         ChipRow(options: [0, 15, 30, 60, 120, 180], selection: minutesAgo) {

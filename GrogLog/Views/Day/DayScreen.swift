@@ -154,7 +154,7 @@ struct DayScreen: View {
             AddDrinkSheet(day: day)
         }
         .sheet(isPresented: $settingGoal) { GoalSheet(goal: prefs.goal) }
-        .sheet(isPresented: $settingSpend) { SpendSheet(day: day, derived: ledger.derivedSpend(on: day), override: spendOverride) }
+        .sheet(isPresented: $settingSpend) { SpendSheet(day: day, derived: ledger.derivedSpend(on: day), override: spendOverride, currency: prefs.currency) }
         .sheet(item: $editing) { entry in
             PourEditor(entry: entry, day: day)
         }
@@ -173,37 +173,44 @@ private struct SpendSheet: View {
     let day: DayKey
     let derived: Double
     let override: Double?
+    let currency: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.databaseContext) private var database
     @Environment(Prefs.self) private var prefs
-    @State private var amount: Double
+    @State private var entry: KeypadEntry
 
-    init(day: DayKey, derived: Double, override: Double?) {
+    init(day: DayKey, derived: Double, override: Double?, currency: String) {
         self.day = day
         self.derived = derived
         self.override = override
-        _amount = State(initialValue: override ?? derived)
+        self.currency = currency
+        _entry = State(initialValue: KeypadEntry(override ?? derived, as: .money(currency)))
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    MoneyField(label: "Spent", value: $amount, currency: prefs.currency)
-                } footer: {
-                    Text("Stands in for what the drinks add up to. Units and calories are unaffected.")
-                }
-                if override != nil {
-                    Section {
-                        Button("Back to drink prices", role: .destructive) {
-                            database.logbook(prefs).setSpend(nil, on: day)
-                            dismiss()
+            ScrollView {
+                VStack(spacing: 20) {
+                    Keypad(label: "Spent", quantity: .money(currency), entry: $entry)
+                    Group {
+                        Text("Stands in for what the drinks add up to. Units and calories are unaffected.")
+                        if override != nil {
+                            Text("The drinks logged come to \(derived.money(currency)).")
+                            Button("Back to drink prices", role: .destructive) {
+                                database.logbook(prefs).setSpend(nil, on: day)
+                                dismiss()
+                            }
+                            .font(.body)
+                            .foregroundStyle(Color.over)
                         }
-                    } footer: {
-                        Text("The drinks logged come to \(derived.money(prefs.currency)).")
                     }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(.horizontal, 20)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("Spent")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -212,7 +219,7 @@ private struct SpendSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", role: .confirm) {
-                        database.logbook(prefs).setSpend(amount, on: day)
+                        database.logbook(prefs).setSpend(entry.value(as: .money(currency)), on: day)
                         dismiss()
                     }
                 }

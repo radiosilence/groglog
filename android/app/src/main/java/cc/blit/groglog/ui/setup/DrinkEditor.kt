@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -64,17 +63,12 @@ import cc.blit.groglog.model.Vessel
 import cc.blit.groglog.model.abvText
 import cc.blit.groglog.model.kcalText
 import cc.blit.groglog.model.unitsText
+import cc.blit.groglog.ui.shared.Quantity
 import cc.blit.groglog.ui.shared.ChipRow
 import cc.blit.groglog.ui.shared.DrinkGlyph
-import cc.blit.groglog.ui.shared.MoneyField
 import cc.blit.groglog.ui.shared.NumberRow
 import cc.blit.groglog.ui.shared.Section
-import cc.blit.groglog.ui.shared.decimalText
-import cc.blit.groglog.ui.shared.moneyDigits
-import cc.blit.groglog.ui.shared.moneyValue
-import cc.blit.groglog.ui.shared.parseDecimal
 import cc.blit.groglog.ui.textField
-import cc.blit.groglog.ui.theme.GrogColors
 import cc.blit.groglog.ui.theme.GrogLogTheme
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -124,10 +118,8 @@ class DrinkEditorViewModel(
     private val restored = saved?.contains(CATEGORY) == true
 
     val name = saved.textField("name", viewModelScope)
-    val strength = saved.textField("strength", viewModelScope, decimalText(DrinkCategory.BEER.defaultABV))
-    val price = saved.textField("price", viewModelScope)
 
-    /** The parts of the draft that are not typed. Null until the drink has loaded. */
+    /** The draft but for its name. Null until the drink has loaded. */
     private val _draft = MutableStateFlow<Drink?>(null)
     val draft: StateFlow<Drink?> = _draft.asStateFlow()
 
@@ -152,14 +144,14 @@ class DrinkEditorViewModel(
                     vessel = Vessel.valueOf(saved[VESSEL]!!),
                     volumeMl = saved[VOLUME]!!,
                     isHidden = saved[HIDDEN]!!,
+                    abv = saved[STRENGTH]!!,
+                    price = saved[PRICE]!!,
                 )
             } else {
                 name.setTextAndPlaceCursorAtEnd(start.name)
-                strength.setTextAndPlaceCursorAtEnd(decimalText(start.abv))
-                price.setTextAndPlaceCursorAtEnd(moneyDigits(start.price, currency))
                 _draft.value = start
             }
-            // The untyped parts of the draft, kept as they change.
+            // The draft, kept as it changes.
             val saved = saved ?: return@launch
             _draft.collect { draft ->
                 draft ?: return@collect
@@ -167,26 +159,32 @@ class DrinkEditorViewModel(
                 saved[VESSEL] = draft.vessel.name
                 saved[VOLUME] = draft.volumeMl
                 saved[HIDDEN] = draft.isHidden
+                saved[STRENGTH] = draft.abv
+                saved[PRICE] = draft.price
             }
         }
     }
 
     val isNew: Boolean get() = id == null
 
-    /** The typed strength, if it is one a drink can have. Impossible figures are refused rather than saved. */
-    val abv: Double? get() = parseDecimal(strength.text)?.takeIf(Units::isStrength)
-
-    val canSave: Boolean get() = name.text.isNotBlank() && abv != null && _draft.value != null
+    val canSave: Boolean get() = name.text.isNotBlank() && _draft.value?.let { Units.isStrength(it.abv) } == true
 
     /** Changing the type resets the size and, for a new drink, the strength to that type's usual. */
     fun setCategory(category: DrinkCategory) {
         val size = category.serves[0]
-        _draft.update { it?.copy(category = category, vessel = size.vessel, volumeMl = size.ml) }
-        if (isNew) strength.setTextAndPlaceCursorAtEnd(decimalText(category.defaultABV))
+        _draft.update { it?.copy(category = category, vessel = size.vessel, volumeMl = size.ml, abv = if (isNew) category.defaultABV else it.abv) }
     }
 
     fun setSize(size: ServeSize) {
         _draft.update { it?.copy(vessel = size.vessel, volumeMl = size.ml) }
+    }
+
+    fun setStrength(abv: Double) {
+        _draft.update { it?.copy(abv = abv) }
+    }
+
+    fun setPrice(price: Double) {
+        _draft.update { it?.copy(price = price) }
     }
 
     fun setHidden(hidden: Boolean) {
@@ -195,10 +193,8 @@ class DrinkEditorViewModel(
 
     /** The draft as it would be saved, or null while it cannot be. */
     fun edited(): Drink? {
-        val draft = _draft.value ?: return null
-        val abv = abv ?: return null
-        val name = name.text.trim().toString().ifEmpty { return null }
-        return draft.copy(name = name, abv = abv, price = moneyValue(price.text, currency))
+        if (!canSave) return null
+        return _draft.value?.copy(name = name.text.trim().toString())
     }
 
     suspend fun save(): Boolean {
@@ -224,6 +220,8 @@ class DrinkEditorViewModel(
         const val VESSEL = "vessel"
         const val VOLUME = "volumeMl"
         const val HIDDEN = "isHidden"
+        const val STRENGTH = "abv"
+        const val PRICE = "price"
     }
 }
 
@@ -294,7 +292,6 @@ internal fun DrinksPage(groups: DrinkGroups?, onBack: () -> Unit, onNew: () -> U
     }
 }
 
-/** The editor's form, given the draft's untyped parts; the typed ones live in the view model's field states. */
 @Composable
 internal fun DrinkEditorPage(
     model: DrinkEditorViewModel,
@@ -314,7 +311,7 @@ internal fun DrinkEditorPage(
             }
         },
     ) {
-        item { DrinkHeader(draft, model.abv) }
+        item { DrinkHeader(draft) }
         item {
             Section {
                 OutlinedTextField(
@@ -332,13 +329,7 @@ internal fun DrinkEditorPage(
                         label = { it.label },
                     )
                 }
-                NumberRow(
-                    "Strength",
-                    model.strength,
-                    "% ABV",
-                    Modifier.padding(bottom = 8.dp),
-                    error = if (model.abv == null) "Enter a strength above 0% and at most 100%." else null,
-                )
+                NumberRow("Strength", draft.abv, Quantity.Strength, model::setStrength, Modifier.padding(bottom = 8.dp))
             }
         }
         if (draft.category != DrinkCategory.UNITS) {
@@ -351,7 +342,7 @@ internal fun DrinkEditorPage(
                         label = { it.label },
                         modifier = Modifier.padding(top = 8.dp),
                     )
-                    MoneyField("Price", model.price, model.currency, Modifier.padding(bottom = 8.dp))
+                    NumberRow("Price", draft.price, Quantity.Money(model.currency), model::setPrice, Modifier.padding(bottom = 8.dp))
                 }
             }
         }
@@ -383,16 +374,14 @@ internal fun DrinkEditorPage(
 
 /** The drink as drawn on the grid, with what one of it comes to. */
 @Composable
-private fun DrinkHeader(draft: Drink, abv: Double?) {
+private fun DrinkHeader(draft: Drink) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         DrinkGlyph(draft.category, draft.vessel, Modifier.size(96.dp), draft.volumeMl)
-        val figures = abv?.let {
-            "${Units.of(draft.volumeMl, it).unitsText} u · ${Units.kcal(draft.volumeMl, it, draft.category).kcalText} kcal"
-        } ?: "–"
+        val figures = "${Units.of(draft.volumeMl, draft.abv).unitsText} u · ${Units.kcal(draft.volumeMl, draft.abv, draft.category).kcalText} kcal"
         AnimatedContent(figures, label = "figures") {
             Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }

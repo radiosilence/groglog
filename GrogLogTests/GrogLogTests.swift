@@ -887,3 +887,49 @@ private func beer(abv: Double = 5, ml: Double = 568) -> Drink {
         #expect(4.5.leftText(of: 4.5) == "0.0 of 4.5 left")
     }
 }
+
+@Suite struct KeypadTests {
+    private func typed(_ keys: String..., over value: Double = 0, as quantity: Quantity) -> KeypadEntry {
+        var entry = KeypadEntry(value, as: quantity)
+        for key in keys { entry.press(key, as: quantity) }
+        return entry
+    }
+
+    @Test func digitsFillFromTheSmallestPlaceUp() {
+        #expect(typed("4", "6", as: .strength).value(as: .strength) == 4.6)
+        #expect(typed("1", "5", "0", as: .money("GBP")).value(as: .money("GBP")) == 1.5)
+        #expect(typed("6", "00", as: .money("GBP")).value(as: .money("GBP")) == 6)
+        #expect(typed("1", "5", "0", as: .money("JPY")).value(as: .money("JPY")) == 150)
+        #expect(typed("4", "4", "0", as: .millilitres).value(as: .millilitres) == 440)
+    }
+
+    @Test func theFirstDigitReplacesTheFigureItOpenedOn() {
+        #expect(typed("5", "2", over: 4.6, as: .strength).value(as: .strength) == 5.2)
+    }
+
+    /// A strength held to two places must survive being looked at.
+    @Test func anUntouchedFigureIsNotRounded() {
+        #expect(KeypadEntry(4.25, as: .strength).value(as: .strength) == 4.25)
+    }
+
+    @Test func deleteTakesTheLastDigitOff() {
+        var entry = KeypadEntry(6.9, as: .money("GBP"))
+        entry.delete()
+        #expect(entry.value(as: .money("GBP")) == 0.69)
+        entry.press("5", as: .money("GBP"))
+        #expect(entry.value(as: .money("GBP")) == 6.95)
+    }
+
+    @Test func aDigitPastTheMaximumIsIgnored() {
+        #expect(typed("1", "0", "0", "0", as: .strength).value(as: .strength) == 100)
+        #expect(typed("1", "0", "0", "1", as: .strength).value(as: .strength) == 10)
+        #expect(typed("5", "6", "9", as: .units(max: 56.8)).value(as: .units(max: 56.8)) == 5.6)
+    }
+
+    @Test func onlySomeFiguresCanBeNothing() {
+        #expect(!KeypadEntry(0, as: .strength).isValid(as: .strength))
+        #expect(!KeypadEntry(0, as: .units()).isValid(as: .units()))
+        #expect(KeypadEntry(0, as: .money("GBP")).isValid(as: .money("GBP")))
+        #expect(KeypadEntry(0, as: .dailyUnits(canBeZero: true)).isValid(as: .dailyUnits(canBeZero: true)))
+    }
+}

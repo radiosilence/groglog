@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -24,18 +21,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -54,16 +47,12 @@ import cc.blit.groglog.model.ServeSize
 import cc.blit.groglog.model.Units
 import cc.blit.groglog.model.Vessel
 import cc.blit.groglog.model.unitsText
+import cc.blit.groglog.ui.shared.Quantity
 import cc.blit.groglog.ui.containerViewModel
 import cc.blit.groglog.ui.shared.ChipRow
 import cc.blit.groglog.ui.shared.DrinkGlyph
-import cc.blit.groglog.ui.shared.MoneyField
 import cc.blit.groglog.ui.shared.NumberRow
 import cc.blit.groglog.ui.shared.TimeRow
-import cc.blit.groglog.ui.shared.decimalText
-import cc.blit.groglog.ui.shared.moneyDigits
-import cc.blit.groglog.ui.shared.moneyValue
-import cc.blit.groglog.ui.shared.parseDecimal
 import cc.blit.groglog.ui.theme.GrogLogTheme
 import java.time.Instant
 import kotlinx.coroutines.flow.SharingStarted
@@ -129,31 +118,26 @@ private fun PourForm(
     val isUnits = entry.category == DrinkCategory.UNITS
     var time by rememberSaveable { mutableStateOf(entry.timestamp) }
     var vessel by rememberSaveable { mutableStateOf(entry.vessel) }
-    // Units logged as a bare figure are stored as millilitres of pure alcohol at 1%, ten to the unit.
-    val amount = rememberTextFieldState(decimalText(if (isUnits) entry.volumeMl / 10 else entry.volumeMl))
-    val strength = rememberTextFieldState(decimalText(entry.abv))
-    val price = rememberTextFieldState(moneyDigits(entry.price, currency))
-    val volume = parseDecimal(amount.text)?.takeIf { it > 0 }?.let { if (isUnits) it * 10 else it }
-    val abv = if (isUnits) entry.abv else parseDecimal(strength.text)?.takeIf(Units::isStrength)
+    var volume by rememberSaveable { mutableDoubleStateOf(entry.volumeMl) }
+    var abv by rememberSaveable { mutableDoubleStateOf(entry.abv) }
+    var price by rememberSaveable { mutableDoubleStateOf(entry.price) }
 
-    Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         SheetBar(
             title = "Drink",
             action = "Done",
             onAction = {
-                if (volume != null && abv != null) {
-                    onSave(time, vessel, volume, moneyValue(price.text, currency), if (isUnits || abv == entry.drink.abv) null else abv)
-                    onDismiss()
-                }
+                onSave(time, vessel, volume, price, if (isUnits || abv == entry.drink.abv) null else abv)
+                onDismiss()
             },
             onCancel = onDismiss,
-            enabled = volume != null && abv != null,
+            enabled = isUnits || Units.isStrength(abv),
         )
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            DrinkGlyph(entry.category, vessel, Modifier.size(56.dp), volumeMl = volume ?: entry.volumeMl)
+            DrinkGlyph(entry.category, vessel, Modifier.size(56.dp), volumeMl = volume)
             Column {
                 Text(entry.name, style = MaterialTheme.typography.titleMedium)
-                Text(if (volume != null && abv != null) "${Units.of(volume, abv).unitsText} u" else "–", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${Units.of(volume, abv).unitsText} u", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (!isUnits && onEditDrink != null) {
@@ -166,17 +150,18 @@ private fun PourForm(
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         TimeRow("Time", time, { time = it }, clock, day)
         if (isUnits) {
-            NumberRow("Units", amount, "u", error = if (volume == null) "Enter how many units." else null)
+            // Units logged as a bare figure are stored as millilitres of pure alcohol at 1%, ten to the unit.
+            NumberRow("Units", volume / 10, Quantity.Units(), { volume = it * 10 })
         } else {
-            val size = ServeSize(vessel, volume ?: 0.0)
-            ChipRow(entry.drink.sizes(ServeSize(vessel, volume ?: entry.volumeMl)), size, {
+            val size = ServeSize(vessel, volume)
+            ChipRow(entry.drink.sizes(size), size, {
                 vessel = it.vessel
-                amount.setTextAndPlaceCursorAtEnd(decimalText(it.ml))
+                volume = it.ml
             }, Modifier.padding(vertical = 8.dp)) { it.label }
-            NumberRow("Size", amount, "ml", error = if (volume == null) "Enter a size above 0 ml." else null)
-            NumberRow("Strength", strength, "% ABV", error = if (abv == null) "Enter a strength above 0% and at most 100%." else null)
+            NumberRow("Size", volume, Quantity.Millilitres, { volume = it })
+            NumberRow("Strength", abv, Quantity.Strength, { abv = it })
         }
-        MoneyField("Price", price, currency)
+        NumberRow("Price", price, Quantity.Money(currency), { price = it })
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         TextButton(
             onClick = {

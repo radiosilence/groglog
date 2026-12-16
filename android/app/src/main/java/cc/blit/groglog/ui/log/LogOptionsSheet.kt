@@ -1,7 +1,6 @@
 package cc.blit.groglog.ui.log
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
@@ -37,7 +35,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cc.blit.groglog.model.Catalog
@@ -49,27 +46,17 @@ import cc.blit.groglog.model.ServeSize
 import cc.blit.groglog.model.Units
 import cc.blit.groglog.model.abvText
 import cc.blit.groglog.model.unitsText
+import cc.blit.groglog.ui.shared.Quantity
 import cc.blit.groglog.ui.shared.ChipRow
-import cc.blit.groglog.ui.shared.MoneyField
 import cc.blit.groglog.ui.shared.NumberRow
 import cc.blit.groglog.ui.shared.StepperRow
 import cc.blit.groglog.ui.shared.TimeRow
-import cc.blit.groglog.ui.theme.GrogColors
 import cc.blit.groglog.ui.theme.GrogLogTheme
 import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import cc.blit.groglog.ui.shared.decimalText
-import cc.blit.groglog.ui.shared.moneyDigits
-import cc.blit.groglog.ui.shared.moneyValue
-import cc.blit.groglog.ui.shared.parseDecimal
-import kotlin.math.abs
 import androidx.compose.runtime.saveable.listSaver
 import cc.blit.groglog.model.Pour
 import cc.blit.groglog.model.Vessel
@@ -121,31 +108,13 @@ fun LogOptionsSheet(
         ?: choice.drink?.price(size.vessel, size.ml)
         ?: choice.brand?.let { Catalog.price(it, size.vessel, size.ml, state.currency) }
         ?: 0.0
-    // This round's strength and cost, starting from the drink's and the size's, so picking another does not carry
-    // over the previous one's figures.
-    val abvField = rememberSaveable(selected, saver = TextFieldState.Saver) { TextFieldState(decimalText(choice.abv)) }
-    val unitsField = rememberSaveable(selected, saver = TextFieldState.Saver) { TextFieldState(Units.of(size.ml, choice.abv).unitsText) }
-    val priceField = rememberSaveable(selected, size, saver = TextFieldState.Saver) { TextFieldState(moneyDigits(usualPrice, state.currency)) }
-    val strength = if (base.drink.category == DrinkCategory.UNITS) choice.abv else parseDecimal(abvField.text)?.takeIf(Units::isStrength)
-    val each = strength?.let { Units.of(size.ml, it) } ?: 0.0
-    // Strength and units each are one figure two ways. Each follows the other, but only where they disagree at the
-    // units' one decimal place, so neither rewrites the other while it is being typed.
-    LaunchedEffect(abvField, unitsField, size.ml) {
-        snapshotFlow { abvField.text }.collect { text ->
-            val abv = parseDecimal(text)?.takeIf(Units::isStrength) ?: return@collect
-            val units = Units.of(size.ml, abv)
-            if (parseDecimal(unitsField.text)?.let { abs(it - units) < 0.05 } != true) {
-                unitsField.setTextAndPlaceCursorAtEnd(units.unitsText)
-            }
-        }
-    }
-    LaunchedEffect(abvField, unitsField, size.ml) {
-        snapshotFlow { unitsField.text }.collect { text ->
-            val units = parseDecimal(text)?.takeIf { it > 0 } ?: return@collect
-            val current = parseDecimal(abvField.text)?.let { Units.of(size.ml, it) }
-            if (current == null || abs(current - units) >= 0.05) abvField.setTextAndPlaceCursorAtEnd(decimalText(units * 1000 / size.ml))
-        }
-    }
+    // This round's strength and cost where they differ from the usual. Null follows the drink and the size, so picking
+    // another does not carry over the previous one's figures.
+    var ownStrength by rememberSaveable(selected) { mutableStateOf<Double?>(null) }
+    var ownPrice by rememberSaveable(selected, size) { mutableStateOf<Double?>(null) }
+    val strength = ownStrength ?: choice.abv
+    val price = ownPrice ?: usualPrice
+    val each = Units.of(size.ml, strength)
     val times = Picker.spreadTimes(time, count, state.day, state.clock)
     val pinned = state.favourites
         .filter { it.favourite.vessel == size.vessel && it.favourite.volumeMl == size.ml }
@@ -158,17 +127,13 @@ fun LogOptionsSheet(
             // The round's total on the button, as on iOS: "Log · 2.0 u", "Log 3 · 6.8 u".
             action = "Log${if (count > 1) " $count" else ""} · ${(each * count).unitsText} u",
             onAction = {
-                if (strength != null) {
-                    val name = choice.name
-                    val units = each * count
-                    viewModel.log(choice, size, moneyValue(priceField.text, state.currency), times, strength, state.currency) {
-                        onLogged(name, count, units, it)
-                    }
-                    onDismiss()
-                }
+                val name = choice.name
+                val units = each * count
+                viewModel.log(choice, size, price, times, strength, state.currency) { onLogged(name, count, units, it) }
+                onDismiss()
             },
             onCancel = onDismiss,
-            enabled = strength != null,
+            enabled = base.drink.category == DrinkCategory.UNITS || Units.isStrength(strength),
             modifier = Modifier.padding(bottom = 8.dp),
         )
         LazyColumn(Modifier.imePadding()) {
@@ -184,13 +149,11 @@ fun LogOptionsSheet(
                 ) { it.label }
             }
             if (base.drink.category != DrinkCategory.UNITS) {
-                item {
-                    NumberRow("Strength", abvField, "% ABV", error = if (strength == null) "Enter a strength above 0% and at most 100%." else null)
-                }
-                item { NumberRow("Units each", unitsField, "u") }
+                item { NumberRow("Strength", strength, Quantity.Strength, { ownStrength = it }) }
+                item { NumberRow("Units each", each, Quantity.Units(max = Units.of(size.ml, 100.0)), { ownStrength = it * 1000 / size.ml }) }
             }
             // Under the size, since the size sets the price.
-            item { MoneyField("Price", priceField, state.currency) }
+            item { NumberRow("Price", price, Quantity.Money(state.currency), { ownPrice = it }) }
             item { StepperRow("How many: $count", count, { count = it }, 1..12) }
             if (isToday) {
                 item {

@@ -102,8 +102,7 @@ class SetupScreenshots {
             new.draft.first { it != null }
         }
         shoot("drink-editor") { DrinkEditorPage(existing, timesLogged = 40, onClose = {}) }
-        new.strength.edit { replace(0, length, "") }
-        shoot("drink-editor-new-invalid") { DrinkEditorPage(new, timesLogged = 0, onClose = {}) }
+        shoot("drink-editor-new") { DrinkEditorPage(new, timesLogged = 0, onClose = {}) }
     }
 
     @Test fun goal() {

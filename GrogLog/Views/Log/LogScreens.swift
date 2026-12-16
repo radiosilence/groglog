@@ -83,14 +83,14 @@ struct PourEditor: View {
                 Section {
                     DatePicker("Time", selection: Binding(get: { time }, set: { time = prefs.clock.resolve($0, into: day) }), displayedComponents: .hourAndMinute)
                     if isUnits {
-                        NumberRow(label: "Units", value: Binding(get: { volume / 10 }, set: { volume = $0 * 10 }), suffix: "u")
+                        NumberRow("Units", value: Binding(get: { volume / 10 }, set: { volume = $0 * 10 }), as: .units())
                     } else {
                         let size = ServeSize(vessel, volume)
                         ChipRow(options: entry.drink.sizes(including: size), selection: Binding(get: { size }, set: { vessel = $0.vessel; volume = $0.ml })) { $0.label }
-                        NumberRow(label: "Size", value: $volume, suffix: "ml")
-                        NumberRow(label: "Strength", value: $abv, suffix: "% ABV")
+                        NumberRow("Size", value: $volume, as: .millilitres)
+                        NumberRow("Strength", value: $abv, as: .strength)
                     }
-                    MoneyField(label: "Price", value: $price, currency: prefs.currency)
+                    NumberRow("Price", value: $price, as: .money(prefs.currency))
                 }
                 Section {
                     Button("Delete", role: .destructive) {

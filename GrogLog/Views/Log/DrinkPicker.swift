@@ -108,7 +108,6 @@ struct DrinkPicker: View {
         }
         .sheet(isPresented: $countingUnits) {
             UnitsSheet(day: day, at: ledger.clock.suggestedTime(for: day, after: pours.last?.timestamp))
-                .presentationDetents([.medium])
         }
         .sheet(isPresented: $creating) {
             DrinkEditor(drink: nil, name: search.trimmingCharacters(in: .whitespaces))

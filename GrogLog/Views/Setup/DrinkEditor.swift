@@ -39,13 +39,13 @@ struct DrinkEditor: View {
                     if drink?.isGeneric != true {
                         ChipRow(options: DrinkCategory.allCases.filter { $0 != .units }, selection: category) { $0.label }
                     }
-                    NumberRow(label: "Strength", value: $draft.abv, suffix: "% ABV")
+                    NumberRow("Strength", value: $draft.abv, as: .strength)
                 }
 
                 if draft.category != .units {
                     Section {
                         ChipRow(options: draft.sizes(including: size.wrappedValue), selection: size) { $0.label }
-                        MoneyField(label: "Price", value: $draft.price, currency: prefs.currency)
+                        NumberRow("Price", value: $draft.price, as: .money(prefs.currency))
                     } header: {
                         Text("Usual size")
                     } footer: {
