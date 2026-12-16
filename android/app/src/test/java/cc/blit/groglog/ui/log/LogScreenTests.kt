@@ -186,7 +186,7 @@ class LogScreenTests {
         // Units ends the grid, after the generic drinks.
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Units"))
         compose.onNodeWithContentDescription("Units").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("units"))
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Units, 0.0 u"))
         press("3", "5")
         compose.onNode(hasText("Log") and hasClickAction()).performClick()
         waitForPours(1)

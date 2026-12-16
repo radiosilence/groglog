@@ -35,7 +35,7 @@ internal fun SpendSheet(derived: Double, override: Double?, currency: String, on
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         SheetBar(title = "Spent", action = "Save", onAction = { onSave(entry.value(quantity)) }, onCancel = onDismiss)
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Keypad("Spent", quantity, entry, { entry = it })
+            Keypad("Spent", quantity, entry, { entry = it(entry) })
             Text(
                 "Stands in for what the drinks add up to. Units and calories are unaffected.",
                 style = MaterialTheme.typography.bodySmall,

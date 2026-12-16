@@ -144,8 +144,8 @@ class DrinkEditorViewModel(
                     vessel = Vessel.valueOf(saved[VESSEL]!!),
                     volumeMl = saved[VOLUME]!!,
                     isHidden = saved[HIDDEN]!!,
-                    abv = saved[STRENGTH]!!,
-                    price = saved[PRICE]!!,
+                    abv = saved[STRENGTH] ?: start.abv,
+                    price = saved[PRICE] ?: start.price,
                 )
             } else {
                 name.setTextAndPlaceCursorAtEnd(start.name)
@@ -221,7 +221,7 @@ class DrinkEditorViewModel(
         const val VOLUME = "volumeMl"
         const val HIDDEN = "isHidden"
         const val STRENGTH = "abv"
-        const val PRICE = "price"
+        const val PRICE = "cost"
     }
 }
 

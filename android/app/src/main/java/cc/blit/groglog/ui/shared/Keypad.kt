@@ -146,14 +146,14 @@ data class KeypadEntry(private val original: Double, private val steps: Long, va
 
 /**
  * The figure being keyed in, large, over the keys that change it. The keys are the app's own: there is no text field, so
- * no cursor to place.
+ * no cursor to place. `onChange` is given the change rather than the result, so two taps landing in one frame both count.
  */
 @Composable
-fun Keypad(label: String, quantity: Quantity, entry: KeypadEntry, onChange: (KeypadEntry) -> Unit, modifier: Modifier = Modifier) {
+fun Keypad(label: String, quantity: Quantity, entry: KeypadEntry, onChange: ((KeypadEntry) -> KeypadEntry) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
-    val change = { next: KeypadEntry ->
+    val change = { edit: (KeypadEntry) -> KeypadEntry ->
         haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
-        onChange(next)
+        onChange(edit)
     }
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val value = entry.value(quantity)
@@ -182,17 +182,17 @@ fun Keypad(label: String, quantity: Quantity, entry: KeypadEntry, onChange: (Key
         }
         for (row in listOf("123", "456", "789")) {
             KeyRow {
-                for (digit in row) DigitKey("$digit", Modifier.weight(1f)) { change(entry.press("$digit", quantity)) }
+                for (digit in row) DigitKey("$digit", Modifier.weight(1f)) { change { it.press("$digit", quantity) } }
             }
         }
         KeyRow {
             if (quantity.decimals == 2) {
-                DigitKey("00", Modifier.weight(1f)) { change(entry.press("00", quantity)) }
+                DigitKey("00", Modifier.weight(1f)) { change { it.press("00", quantity) } }
             } else {
                 Spacer(Modifier.weight(1f))
             }
-            DigitKey("0", Modifier.weight(1f)) { change(entry.press("0", quantity)) }
-            Key({ change(entry.delete()) }, Modifier.weight(1f)) {
+            DigitKey("0", Modifier.weight(1f)) { change { it.press("0", quantity) } }
+            Key({ change { it.delete() } }, Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = "Delete")
             }
         }
@@ -260,10 +260,11 @@ private fun KeypadForm(label: String, quantity: Quantity, value: Double, onCance
     var entry by rememberSaveable(stateSaver = KeypadEntry.Saver) { mutableStateOf(KeypadEntry(value, quantity)) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Keypad(label, quantity, entry, { entry = it })
+        Keypad(label, quantity, entry, { entry = it(entry) })
         // Beneath the keys, where the thumb already is.
         Button(
-            onClick = { onDone(entry.value(quantity)) },
+            // Left alone, the figure is not written back: one worked out from another would return slightly different.
+            onClick = { if (entry.isEdited) onDone(entry.value(quantity)) else onCancel() },
             enabled = entry.isValid(quantity),
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).heightIn(min = 56.dp),
         ) { Text("Done", style = MaterialTheme.typography.titleMedium) }

@@ -73,7 +73,7 @@ struct GoalEditor: View {
                     // Rounded to the nearest unit a day, since a figure such as 30.486 is not useful to plan from.
                     if let recent {
                         let rounded = (recent / 7).rounded() * 7
-                        if abs(rounded - goal.baselineWeekly) > 0.5 {
+                        if rounded > 0, abs(rounded - goal.baselineWeekly) > 0.5 {
                             Button("Use my last 4 weeks (\(amount(rounded)))") { goal.baselineWeekly = rounded }
                         }
                     }

@@ -54,7 +54,7 @@ private fun UnitsForm(day: DayKey, clock: DayClock, initialTime: Instant, onDism
             onCancel = onDismiss,
             enabled = entry.isValid(quantity),
         )
-        Keypad("Units", quantity, entry, { entry = it })
+        Keypad("Units", quantity, entry, { entry = it(entry) })
         TimeRow("At", time, { time = it }, clock, day, Modifier.padding(top = 8.dp))
         Text(
             "Counts towards the day like any drink. Use it for totals from another app, or a night you did not log drink by drink.",

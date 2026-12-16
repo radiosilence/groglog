@@ -209,7 +209,7 @@ internal fun GoalPage(model: GoalViewModel, onClose: () -> Unit, onGuidance: () 
         title = "Goal",
         navigation = PageNavigation.Close(onClose),
         actions = {
-            TextButton(onClick = { scope.launch { model.save(); onClose() } }, enabled = draft != null) {
+            TextButton(onClick = { scope.launch { model.save(); onClose() } }, enabled = draft?.let { it.baselineWeekly > 0 } == true) {
                 Text("Done", fontWeight = FontWeight.SemiBold)
             }
         },
@@ -317,7 +317,7 @@ private fun GoalSection(goal: Goal, ledger: Ledger, model: GoalViewModel, onGuid
         NumberRow("From", goal.baselineWeekly / 7, Quantity.DailyUnits(canBeZero = false), model::setFrom, Modifier.padding(top = 8.dp))
         if (recent != null) {
             val rounded = GoalViewModel.roundedDaily(recent)
-            if (abs(rounded - goal.baselineWeekly) > 0.5) {
+            if (rounded > 0 && abs(rounded - goal.baselineWeekly) > 0.5) {
                 TextButton(onClick = { model.useRecent(recent) }, modifier = Modifier.padding(horizontal = 4.dp)) {
                     Text("Use my last 4 weeks (${amount(rounded)})")
                 }

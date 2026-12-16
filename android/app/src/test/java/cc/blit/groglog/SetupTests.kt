@@ -234,13 +234,13 @@ class SetupTests {
     @Test fun impossibleStrengthsAreRefused() = runBlocking {
         val model = editor(database(), prefs())
         model.name.setTextAndPlaceCursorAtEnd("Hepcat")
-        for (figure in listOf("0", "0.0", "100.1", "250", "", ".")) {
-            model.strength.setTextAndPlaceCursorAtEnd(figure)
+        for (figure in listOf(0.0, 100.1, 250.0)) {
+            model.setStrength(figure)
             assertFalse("Accepted $figure", model.canSave)
             assertFalse("Saved $figure", model.save())
         }
-        for (figure in listOf("0.5", "4.6", "100")) {
-            model.strength.setTextAndPlaceCursorAtEnd(figure)
+        for (figure in listOf(0.5, 4.6, 100.0)) {
+            model.setStrength(figure)
             assertTrue("Refused $figure", model.canSave)
         }
     }
