@@ -30,15 +30,20 @@ app, release or not; App Store submission and Play promotion stay manual (see `d
 
 ## CI
 
-One workflow, `.github/workflows/ci-cd.yml`. Its `changes` job works out from the diff which domains a change touches
-(`rust`, `apple`, `android`, `site`), and each job runs only for its domain, so most jobs on most pull requests are
-skipped; a skipped job passes. `Checks` needs every CI job and is the only status the ruleset requires. On main, CD runs
-after `Checks`: TestFlight, Google Play's internal track, the site's image and deployment, and, for a release, the
-GitHub release. A pull request runs the checks on Linux and builds nothing, since the macOS runners are few and shared
-across the account: the iOS tests, the Android bundle and the site's image run on main, and the TestFlight archive
-follows the iOS tests there.
+The apps and the website have a pipeline each, so neither waits for the other.
 
-A domain is an allowlist of paths in `changes`, and anything under `.github/` counts for every domain. A new top-level
+The apps' is `.github/workflows/ci-cd.yml`. Its `changes` job works out from the diff which domains a change touches
+(`rust`, `apple`, `android`), and each job runs only for its domain, so most jobs on most pull requests are skipped; a
+skipped job passes. `Checks` needs every CI job and is the only status the ruleset requires. On main, CD runs after
+`Checks`: TestFlight, Google Play's internal track and, for a release, the GitHub release. A pull request runs the checks
+on Linux and builds nothing, since the macOS runners are few and shared across the account: the iOS tests and the Android
+bundle run on main, and the TestFlight archive follows the iOS tests there.
+
+The website's is `.github/workflows/site.yml`. It prerenders the site on a pull request that changes it, and on main
+publishes the image and asks jaritanet to deploy it. Its status is not a required one, so check it before merging a change
+to the site. `site/templates/policy.html` is the one file both pipelines read, since the Android app packages it.
+
+A domain is an allowlist of paths in `changes`, and anything under `.github/` but `site.yml` counts for every domain. A new top-level
 directory is invisible until it is added to the domains it belongs to. `mise.toml` and `project.yml` are read by both
 apps, so `.github/scripts/shared_inputs.py` decides which app a change to them reaches; a tool a job newly installs from
 mise goes in its list there. To add a domain, add its output and path list to `changes`, gate its jobs on that output

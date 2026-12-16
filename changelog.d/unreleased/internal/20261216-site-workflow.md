@@ -1,0 +1,1 @@
+- **The website has a pipeline of its own.** `site.yml` checks, publishes and deploys groglog.io, so a change to the site no longer waits for the apps' tests or an app release, and an app change no longer includes the site's jobs.
