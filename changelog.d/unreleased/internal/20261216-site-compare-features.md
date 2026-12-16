@@ -1,0 +1,1 @@
+- **The comparison covers more features, and the home page carries a short one.** [groglog.io/compare](https://groglog.io/compare/) adds charts, widgets, health apps and reminders, and the home page lists each app's price, whether it needs an account and whether it collects data.
