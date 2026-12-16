@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+### Internal
+
+- **Pull requests run the checks on Linux and build nothing.** The iOS tests, the Android bundle and the site's image run on main, where TestFlight waits for the iOS tests, so a pull request no longer holds a macOS runner.
+- **A release goes to the public TestFlight group.** Its build is added to the group and submitted for beta review once processed, where before that was done by hand and the public link stayed on 1.1.1.
+- **The comparison covers more features, and the home page carries a short one.** [groglog.io/compare](https://groglog.io/compare/) adds charts, widgets, health apps and reminders, and the home page lists each app's price, whether it needs an account and whether it collects data.
+- **groglog.io is built with sandō, and compares GrogLog with other apps.** Its pages are askama templates rendered by a small axum app, which `sdo build` crawls into the files the image serves, so assets get hashed names and a broken link fails CI. A new page, [groglog.io/compare](https://groglog.io/compare/), sets GrogLog beside eight other drink trackers on cost, privacy and features. The TestFlight link on the home page is centred. The privacy policy's text is now `site/templates/policy.html`, which the Android app packages.
+
 ## 1.2.6
 
 ### Added
