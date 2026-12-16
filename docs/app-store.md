@@ -65,18 +65,21 @@ service. If you are dependent on alcohol, stopping suddenly can be dangerous: pl
 
 ## What's new
 
-A round can be logged at its own strength: long-press a drink and enter the strength or units, so a guest ale
-counts at the figure on the pump clip. An entry's strength can be corrected later from the Day screen.
+Alcohol-free days are celebrated: marking a day dry sets off confetti and a badge, dry days glisten in the calendar,
+and the progress charts light them with a green band. Reduce Motion keeps all of it still.
 
-Hold and drag across Weekly or Monthly progress to read any day's units against its budget.
+The Log grid brings up what you usually drink at this time of day, after the day's drinks and your favourites, and
+always ends with the generic drinks in their common sizes, including a 500 ml bottle of beer.
 
-The widgets now draw each drink's glass as the app does and colour the day by how it is going. Lock Screen widgets
-show the figures without the word "units".
+The calendar keeps red for the heaviest days: a day over its budget is orange, and red at twice the budget or more.
+Days before a goal starts are purple, so an old log no longer reads as a wall of red.
 
-VoiceOver reads the drink tiles, calendar and charts, and larger text sizes no longer clip.
+Monthly progress draws resting heart rate night by night, and the week and month charts carry on through dry days.
 
-Fixes: drinks can be logged in every size the catalogue lists, and reinstalling no longer brings back tiles you
-had removed.
+The catalogue adds Egyptian and Japanese beers, among them Kirin Ichiban, Orion, Yebisu and Stella from Egypt.
+
+Fixes: a stepped taper's projected dates follow the pace it quickens to, and a drink logged from search comes to the
+front of the grid.
 
 ## Keywords (100)
 
