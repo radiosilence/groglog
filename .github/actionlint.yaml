@@ -1,0 +1,5 @@
+# Runner labels actionlint's built-in list does not know yet.
+self-hosted-runner:
+  labels:
+    # GitHub's Xcode 27 image (arm64, macOS 27), which carries the iOS 27 SDK the App Store requires.
+    - xcode-27
