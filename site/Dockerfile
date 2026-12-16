@@ -7,6 +7,7 @@ LABEL org.opencontainers.image.source="https://github.com/radiosilence/groglog" 
   org.opencontainers.image.description="groglog.io" \
   org.opencontainers.image.vendor="GrogLog"
 
-COPY public /public
+# dist/ is what `sdo build` crawled from the app: the whole site, assets at their hashed names.
+COPY dist /public
 ENV PORT=3000
 EXPOSE 3000

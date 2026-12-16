@@ -1,0 +1,4 @@
+[toolchain]
+# The apps' toolchain without their iOS and Android targets.
+channel = "stable"
+components = ["clippy", "rustfmt"]
