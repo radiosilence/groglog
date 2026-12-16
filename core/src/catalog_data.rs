@@ -225,7 +225,12 @@ pub(crate) static ENTRIES: &[Entry] = &[
     // Egyptian, not sold in the UK: shop prices in Egypt at about 64 pounds (EGP) to the pound sterling. Stella is
     // Al Ahram's lager and unrelated to Stella Artois. El King is brewed at 10% and 15%, two entries. Luxor has no
     // published price, so it takes Sakara Gold's.
-    e("Stella (Egypt)", Beer, 4.5, &[(CAN500, 0.94)]),
+    e(
+        "Stella (Egypt)",
+        Beer,
+        4.5,
+        &[(CAN500, 0.94), (BOTTLE330, 0.85), (BOTTLE500, 1.25)],
+    ),
     e(
         "Sakara Gold",
         Beer,
