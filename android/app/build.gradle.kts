@@ -204,7 +204,7 @@ abstract class PrivacyPolicy : DefaultTask() {
 }
 
 val privacyPolicy = tasks.register<PrivacyPolicy>("privacyPolicy") {
-    source.set(rootProject.layout.projectDirectory.file("../site/public/privacy.html"))
+    source.set(rootProject.layout.projectDirectory.file("../site/templates/policy.html"))
 }
 
 androidComponents {

@@ -1,40 +1,38 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GrogLog: a drink diary for cutting down</title>
+{% extends "layout.html" %}
+
+{% block title %}GrogLog: a drink diary for cutting down{% endblock %}
+
+{% block meta %}
   <meta name="description" content="Log a drink in one tap, see where the day stands, and follow a plan to drink less. Free, with no account and no adverts, synced only through your own iCloud.">
   <meta property="og:title" content="GrogLog">
   <meta property="og:description" content="A drink diary for cutting down. Free, with no account, and synced only through your own iCloud.">
-  <meta property="og:url" content="https://groglog.io/">
+  <meta property="og:url" content="{{ origin }}/">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://groglog.io/share.png">
+  <meta property="og:image" content="{{ origin }}{{ assets.href("share.png") }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="GrogLog: a drink diary for cutting down. Free and private, with no account.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="apple-itunes-app" content="app-id=6817137190">
-  <link rel="icon" href="/icon-256.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
+  <link rel="canonical" href="{{ origin }}/">
+{% endblock %}
+
+{% block body %}
   <header class="hero wrap">
-    <img src="/icon-256.png" alt="">
+    <img src="{{ assets.href("icon-256.png") }}" alt="">
     <h1>GrogLog</h1>
     <p class="tagline">A drink diary for cutting down. Log a drink in one tap, see where the day stands, and follow a plan to drink less.</p>
-    <a class="store" href="https://apps.apple.com/gb/app/groglog-drink-tracker/id6817137190"><img src="/app-store.svg" alt="Download on the App Store"></a>
+    <a class="store" href="https://apps.apple.com/gb/app/groglog-drink-tracker/id6817137190"><img src="{{ assets.href("app-store.svg") }}" alt="Download on the App Store"></a>
     <p class="beta"><a href="https://testflight.apple.com/join/GKQQyk7P">Try the next version early on TestFlight</a></p>
     <p class="android"><a href="https://github.com/radiosilence/groglog/releases/latest/download/GrogLog.apk">Download for Android</a>, the latest release as an APK to install directly.</p>
   </header>
 
   <div class="screens" aria-label="Screenshots">
-    <picture><source srcset="/screens/1-log-dark.png" media="(prefers-color-scheme: dark)"><img src="/screens/1-log-light.png" alt="The Log screen: a grid of your usual drinks, each logged with one tap"></picture>
-    <picture><source srcset="/screens/2-day-dark.png" media="(prefers-color-scheme: dark)"><img src="/screens/2-day-light.png" alt="The Day screen: units so far today as a running line against yesterday and your usual day"></picture>
-    <picture><source srcset="/screens/3-reports-dark.png" media="(prefers-color-scheme: dark)"><img src="/screens/3-reports-light.png" alt="Reports: each day's drinking against a budget that comes down over time"></picture>
-    <picture><source srcset="/screens/4-calendar-dark.png" media="(prefers-color-scheme: dark)"><img src="/screens/4-calendar-light.png" alt="The calendar: each day coloured by how it went, with unlogged days left as gaps"></picture>
-    <picture><source srcset="/screens/5-setup-dark.png" media="(prefers-color-scheme: dark)"><img src="/screens/5-setup-light.png" alt="Setup: the goal, your drinks, and exports"></picture>
+    <picture><source srcset="{{ assets.href("screens/1-log-dark.png") }}" media="(prefers-color-scheme: dark)"><img src="{{ assets.href("screens/1-log-light.png") }}" alt="The Log screen: a grid of your usual drinks, each logged with one tap"></picture>
+    <picture><source srcset="{{ assets.href("screens/2-day-dark.png") }}" media="(prefers-color-scheme: dark)"><img src="{{ assets.href("screens/2-day-light.png") }}" alt="The Day screen: units so far today as a running line against yesterday and your usual day"></picture>
+    <picture><source srcset="{{ assets.href("screens/3-reports-dark.png") }}" media="(prefers-color-scheme: dark)"><img src="{{ assets.href("screens/3-reports-light.png") }}" alt="Reports: each day's drinking against a budget that comes down over time"></picture>
+    <picture><source srcset="{{ assets.href("screens/4-calendar-dark.png") }}" media="(prefers-color-scheme: dark)"><img src="{{ assets.href("screens/4-calendar-light.png") }}" alt="The calendar: each day coloured by how it went, with unlogged days left as gaps"></picture>
+    <picture><source srcset="{{ assets.href("screens/5-setup-dark.png") }}" media="(prefers-color-scheme: dark)"><img src="{{ assets.href("screens/5-setup-light.png") }}" alt="Setup: the goal, your drinks, and exports"></picture>
   </div>
 
   <main class="wrap">
@@ -59,6 +57,7 @@
           <p>Everything works without a connection, including the drink catalogue and its prices.</p>
         </div>
       </div>
+      <p class="more"><a href="/compare/">See how GrogLog compares with other apps</a> on cost, privacy and what each one does.</p>
     </section>
 
     <section>
@@ -85,12 +84,4 @@
       </div>
     </section>
   </main>
-
-  <footer class="wrap">
-    <a href="/privacy.html">Privacy</a>
-    <a href="/support.html">Support</a>
-    <a href="https://github.com/radiosilence/groglog">Source</a>
-    <span>© 2026 GrogLog</span>
-  </footer>
-</body>
-</html>
+{% endblock %}

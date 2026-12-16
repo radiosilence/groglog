@@ -94,4 +94,12 @@ Builds with Xcode 27 (App Store uploads need the iOS 27 SDK from April 2027) and
 
 Tests: `xcodebuild -scheme GrogLog -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test`.
 
-CI tests what each pull request changes, and every push to `main` delivers the apps it changed to TestFlight and Google Play's internal track, using at most one macOS runner per run; see [docs/releasing.md](docs/releasing.md). The App Store listing is kept in [docs/app-store.md](docs/app-store.md), and the Google Play listing, its declarations and the Android release path in [docs/play-store.md](docs/play-store.md). The website, groglog.io, links to the App Store listing and the latest release's APK, and is `site/`: static pages served by nano-web, published as an image and deployed by jaritanet.
+CI tests what each pull request changes, and every push to `main` delivers the apps it changed to TestFlight and Google Play's internal track, using at most one macOS runner per run; see [docs/releasing.md](docs/releasing.md). The App Store listing is kept in [docs/app-store.md](docs/app-store.md), and the Google Play listing, its declarations and the Android release path in [docs/play-store.md](docs/play-store.md). The website, groglog.io, links to the App Store listing and the latest release's APK, and is `site/`, described below.
+
+## Website
+
+`site/` is an axum app whose askama templates [sandō](https://github.com/radiosilence/sando) prerenders into `site/dist/`; nano-web serves the result from an image that jaritanet deploys. It is a cargo workspace of its own, so the apps' lockfile and checks do not include it. From `site/`, `mise run dev` serves it on 127.0.0.1:3000 and shows each change in the open page, and `mise run build` writes `dist/`.
+
+- **`/privacy.html` and `/support.html` are permanent addresses.** Released versions of the apps and both store listings link to them.
+- **The privacy policy is one file, `site/templates/policy.html`.** The Android app packages it for Health Connect's permission screens, so it holds plain HTML and no template syntax.
+- **The comparison at `/compare/` carries the date it was checked.** Its facts come from each app's store listings, privacy policy and help pages; a change to a cell means checking its source again, and a full check moves the date.

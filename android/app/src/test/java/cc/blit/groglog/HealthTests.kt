@@ -252,10 +252,10 @@ class HealthReadingTests {
     }
 }
 
-/** Health Connect's rationale screen shows the website's policy, read from the page the site serves. */
+/** Health Connect's rationale screen shows the website's policy, read from the text the site's page includes. */
 class PrivacyPolicyTests {
     @Test fun thePolicyPageBreaksIntoHeadingsAndParagraphs() {
-        val blocks = PolicyBlock.parse(java.io.File("../../site/public/privacy.html").readText())
+        val blocks = PolicyBlock.parse(java.io.File("../../site/templates/policy.html").readText())
         assertEquals(PolicyBlock(true, "Privacy"), blocks.first())
         assertTrue(blocks.any { it.heading && it.html == "Health Connect (Android)" })
         assertTrue(blocks.none { "← GrogLog" in it.html })

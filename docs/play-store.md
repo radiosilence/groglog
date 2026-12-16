@@ -137,7 +137,7 @@ the justifications make clear that the heart and sleep readings serve a user-fac
 Health Connect also requires, in the app itself:
 
 - an activity that handles `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`, showing the privacy policy, which Health
-  Connect opens from its permission screen (`PrivacyActivity`, which shows `site/public/privacy.html` as packaged at
+  Connect opens from its permission screen (`PrivacyActivity`, which shows `site/templates/policy.html` as packaged at
   build time, so a change to the policy reaches the app with the next build);
 - on Android 14 and later, an `activity-alias` handling `android.intent.action.VIEW_PERMISSION_USAGE` with category
   `android.intent.category.HEALTH_PERMISSIONS`, pointing at the same activity;

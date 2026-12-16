@@ -1,0 +1,14 @@
+# groglog.io: an axum app rendering askama templates, crawled by `sdo build` into dist/, which the image serves with
+# nano-web.
+
+[site]
+origin = "https://groglog.io"
+
+[app]
+package = "groglog-site"
+ready = "/healthz"
+
+[assets]
+dir = "public"
+# Link previews keep the image's address long after the page that named it has changed.
+fixed = ["share.png"]
