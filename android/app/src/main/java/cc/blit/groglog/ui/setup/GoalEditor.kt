@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.filled.Bolt
@@ -67,12 +66,10 @@ import cc.blit.groglog.model.Ledger
 import cc.blit.groglog.model.Taper
 import cc.blit.groglog.model.Units
 import cc.blit.groglog.model.unitsText
+import cc.blit.groglog.ui.shared.Quantity
 import cc.blit.groglog.ui.shared.ChipRow
 import cc.blit.groglog.ui.shared.NumberRow
 import cc.blit.groglog.ui.shared.Section
-import cc.blit.groglog.ui.shared.decimalText
-import cc.blit.groglog.ui.shared.parseDecimal
-import cc.blit.groglog.ui.textField
 import cc.blit.groglog.ui.theme.GrogColors
 import cc.blit.groglog.ui.theme.asText
 import cc.blit.groglog.ui.theme.GrogLogTheme
@@ -104,10 +101,6 @@ class GoalViewModel(
     private val prefs: Prefs,
     private val saved: SavedStateHandle? = null,
 ) : ViewModel() {
-    /** The figures as typed, per day, kept with the draft so they outlive the page leaving the screen. */
-    val from = saved.textField("from", viewModelScope)
-    val target = saved.textField("target", viewModelScope)
-
     private val _draft = MutableStateFlow<Goal?>(null)
     val draft: StateFlow<Goal?> = _draft.asStateFlow()
 
@@ -125,38 +118,19 @@ class GoalViewModel(
                 // counted from then would open weeks into its cuts.
                 if (!goal.isEnabled) goal = goal.copy(start = Instant.now())
                 goal = goal.copy(isEnabled = true)
-                from.setTextAndPlaceCursorAtEnd(decimalText(goal.baselineWeekly / 7, 1))
-                target.setTextAndPlaceCursorAtEnd(decimalText(goal.targetWeekly / 7, 1))
                 _draft.value = settled(goal)
             }
             _draft.collect { draft -> if (draft != null) saved?.set(GOAL, GoalSerializer.encode(draft).toString()) }
         }
     }
 
-    /** The draft with the typed figures in it, as Done would save it. A figure that does not parse keeps the last good one. */
-    val goal: Goal? get() = _draft.value?.let(::typed)
-
-    private fun typed(draft: Goal) = draft.copy(
-        baselineWeekly = fromDaily?.times(7) ?: draft.baselineWeekly,
-        targetWeekly = targetDaily?.times(7) ?: draft.targetWeekly,
-    )
-
-    val canSave: Boolean
-        // The typed figures first: they are snapshot state, so a composable reading this follows them even before the
-        // draft has loaded.
-        get() = fromDaily != null && targetDaily != null && _draft.value != null
-
-    /** The typed figures, if they are ones a goal can have. */
-    val fromDaily: Double? get() = parseDecimal(from.text)?.takeIf { it > 0 }
-    val targetDaily: Double? get() = parseDecimal(target.text)?.takeIf { it >= 0 }
-
     /**
      * Moves the plan back to an offered pace after a change alters which paces are offered. Steps to the quickest still
      * allowed rather than the gentlest, so raising the starting figure costs as little pace as possible. Stepped picks its
      * own pace, so there is nothing to settle.
      */
-    fun settle() {
-        _draft.update { draft -> draft?.let { settled(typed(it)) } }
+    private fun settle() {
+        _draft.update { it?.let(::settled) }
     }
 
     private fun settled(goal: Goal): Goal {
@@ -181,9 +155,15 @@ class GoalViewModel(
 
     /** Rounded to a whole unit a day, since a figure such as 30.486 is not useful to plan from. */
     fun useRecent(weekly: Double) {
-        from.setTextAndPlaceCursorAtEnd(decimalText(roundedDaily(weekly) / 7, 1))
+        setFrom(roundedDaily(weekly) / 7)
+    }
+
+    fun setFrom(daily: Double) {
+        _draft.update { it?.copy(baselineWeekly = daily * 7) }
         settle()
     }
+
+    fun setTarget(daily: Double) = _draft.update { it?.copy(targetWeekly = daily * 7) }
 
     /** Moves the start to another date, keeping its time of day. */
     fun setStart(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()) = _draft.update {
@@ -191,7 +171,7 @@ class GoalViewModel(
     }
 
     suspend fun save() {
-        goal?.let { prefs.setGoal(it) }
+        _draft.value?.let { prefs.setGoal(it) }
     }
 
     companion object {
@@ -229,12 +209,12 @@ internal fun GoalPage(model: GoalViewModel, onClose: () -> Unit, onGuidance: () 
         title = "Goal",
         navigation = PageNavigation.Close(onClose),
         actions = {
-            TextButton(onClick = { scope.launch { model.save(); onClose() } }, enabled = draft != null && model.canSave) {
+            TextButton(onClick = { scope.launch { model.save(); onClose() } }, enabled = draft?.let { it.baselineWeekly > 0 } == true) {
                 Text("Done", fontWeight = FontWeight.SemiBold)
             }
         },
     ) {
-        val goal = draft?.let { model.goal }
+        val goal = draft
         val current = ledger
         if (goal != null && current != null) goalEditor(goal, current, model, onGuidance)
     }
@@ -334,25 +314,17 @@ private fun GoalSection(goal: Goal, ledger: Ledger, model: GoalViewModel, onGuid
             FieldLabel(if (goal.taper == Taper.LINEAR) "Every" else "Cut ${Goal.STANDARD_CUT.toInt()}% every")
             ChipRow(Goal.periods.map { it.days }, goal.periodDays, model::setPeriod, isEnabled = { it in offeredPeriods }, label = ::periodLabel)
         }
-        // Options grey out while typing, so the narrowing is visible; the selection moves when typing ends.
-        NumberRow(
-            "From",
-            model.from,
-            "u/day",
-            Modifier.padding(top = 8.dp),
-            error = if (model.fromDaily == null) "Enter how much you drink a day now." else null,
-            onEditingEnded = model::settle,
-        )
+        NumberRow("From", goal.baselineWeekly / 7, Quantity.DailyUnits(canBeZero = false), model::setFrom, Modifier.padding(top = 8.dp))
         if (recent != null) {
             val rounded = GoalViewModel.roundedDaily(recent)
-            if (abs(rounded - goal.baselineWeekly) > 0.5) {
+            if (rounded > 0 && abs(rounded - goal.baselineWeekly) > 0.5) {
                 TextButton(onClick = { model.useRecent(recent) }, modifier = Modifier.padding(horizontal = 4.dp)) {
                     Text("Use my last 4 weeks (${amount(rounded)})")
                 }
             }
         }
         SettingsRow(title = "Starting", value = dateText(goal.start, zone), onClick = { pickingDate = true })
-        NumberRow("Down to", model.target, "u/day", error = if (model.targetDaily == null) "Enter a daily amount to reach, 0 or more." else null)
+        NumberRow("Down to", goal.targetWeekly / 7, Quantity.DailyUnits(canBeZero = true), model::setTarget)
         BurndownPreview(goal, ledger)
         ProjectionRow(goal, ledger)
         Warnings(goal, drinking)

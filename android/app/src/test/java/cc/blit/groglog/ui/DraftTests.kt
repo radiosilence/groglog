@@ -69,12 +69,14 @@ class DraftTests {
         settle { first.draft.value != null }
         first.name.setTextAndPlaceCursorAtEnd("Hepcat")
         first.setCategory(DrinkCategory.STOUT)
-        settle { saved.get<String>("name") == "Hepcat" && saved.get<String>("category") == DrinkCategory.STOUT.name }
+        first.setStrength(6.1)
+        settle { saved.get<String>("name") == "Hepcat" && saved.get<Double>("abv") == 6.1 }
 
         val again = DrinkEditorViewModel(database, prefs, null, "Hep", saved)
         settle { again.draft.value != null }
         assertEquals("Hepcat", again.name.text.toString())
         assertEquals(DrinkCategory.STOUT, again.draft.value!!.category)
+        assertEquals(6.1, again.draft.value!!.abv, 0.0)
     }
 
     @Test fun aGoalsDraftComesBack() {
@@ -83,12 +85,14 @@ class DraftTests {
         val saved = SavedStateHandle()
         val first = GoalViewModel(database, prefs, saved)
         settle { first.draft.value != null }
-        first.from.setTextAndPlaceCursorAtEnd("30")
-        settle { saved.get<String>("from") == "30" }
+        settle { saved.contains("goal") }
+        val kept = saved.get<String>("goal")
+        first.setFrom(30.0)
+        settle { saved.get<String>("goal") != kept }
 
         val again = GoalViewModel(database, prefs, saved)
         settle { again.draft.value != null }
-        assertEquals("30", again.from.text.toString())
+        assertEquals(210.0, again.draft.value!!.baselineWeekly, 0.0)
     }
 
     @Test fun theLogsSearchComesBack() {

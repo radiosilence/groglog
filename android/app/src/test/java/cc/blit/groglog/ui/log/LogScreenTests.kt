@@ -7,7 +7,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -15,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import cc.blit.groglog.data.AppDatabase
@@ -159,11 +157,17 @@ class LogScreenTests {
         waitForPours(0)
     }
 
+    private fun press(vararg keys: String) {
+        for (key in keys) compose.onNode(hasText(key) and hasClickAction()).performClick()
+    }
+
     @Test fun theOptionsLogAtTheRoundsOwnStrength() {
         compose.onNodeWithContentDescription("Staropramen").performTouchInput { longClick() }
         compose.waitUntilAtLeastOneExists(hasText("Which one?"))
-        compose.onNodeWithContentDescription("Strength").performTextClearance()
-        compose.onNodeWithContentDescription("Strength").performTextInput("5.2")
+        compose.onNodeWithContentDescription("Strength, 5.0% ABV").performClick()
+        press("5", "2")
+        compose.onNode(hasText("Done") and hasClickAction()).performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Strength, 5.2% ABV") and hasClickAction())
         compose.onNode(hasText("Log ·", substring = true) and hasClickAction()).performClick()
         waitForPours(1)
         assertEquals(5.2, pours().single().abvOverride)
@@ -182,8 +186,8 @@ class LogScreenTests {
         // Units ends the grid, after the generic drinks.
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Units"))
         compose.onNodeWithContentDescription("Units").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("units"))
-        compose.onNode(hasContentDescription("Units") and hasSetTextAction()).performTextInput("3.5")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Units, 0.0 u"))
+        press("3", "5")
         compose.onNode(hasText("Log") and hasClickAction()).performClick()
         waitForPours(1)
         assertEquals(35.0, pours().single().volumeMl, 0.0)
