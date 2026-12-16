@@ -1,0 +1,1 @@
+- **Cargo dependencies updated.** `cargo update` moves 21 crate(s) to their newest releases: `anstyle`, `anyhow`, `bumpalo`, `bytes`, `clap`, `clap_builder`, `clap_derive`, `clap_lex`, `errno`, `hashbrown`, `itoa`, `pin-project-lite`, `rustc-hash`, `serde_spanned`, `syn`, `toml`, `toml_datetime`, `toml_parser`, `toml_writer`, `uuid`, `winnow`.

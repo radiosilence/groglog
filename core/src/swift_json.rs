@@ -85,7 +85,11 @@ fn string(value: &str, out: &mut String) {
 pub fn number_text(value: f64) -> String {
     assert!(value.is_finite(), "JSON has no form for {value}");
     if value == 0.0 {
-        return if value.is_sign_negative() { "-0".into() } else { "0".into() };
+        return if value.is_sign_negative() {
+            "-0".into()
+        } else {
+            "0".into()
+        };
     }
     // `{:e}` gives the shortest digits that round-trip, as "d.ddde<exp>".
     let scientific = format!("{:e}", value.abs());
@@ -106,8 +110,16 @@ pub fn number_text(value: f64) -> String {
         };
         return format!("{sign}{plain}");
     }
-    let mantissa = if digits.len() > 1 { format!("{}.{}", &digits[..1], &digits[1..]) } else { digits };
-    format!("{sign}{mantissa}e{}{:02}", if exponent < 0 { "-" } else { "+" }, exponent.abs())
+    let mantissa = if digits.len() > 1 {
+        format!("{}.{}", &digits[..1], &digits[1..])
+    } else {
+        digits
+    };
+    format!(
+        "{sign}{mantissa}e{}{:02}",
+        if exponent < 0 { "-" } else { "+" },
+        exponent.abs()
+    )
 }
 
 #[cfg(test)]

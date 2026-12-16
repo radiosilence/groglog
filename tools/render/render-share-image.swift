@@ -1,6 +1,6 @@
 // Renders the link-preview image for groglog.io: 1200×630, the size link previews expect, from the app icon and the
 // site's own screenshots, so the preview stays in step with the current app.
-// Run via scripts/render-share-image.sh.
+// Run via mise-tasks/render-share-image.
 import AppKit
 import SwiftUI
 

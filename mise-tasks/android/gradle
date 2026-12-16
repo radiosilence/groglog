@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="The Android app, built with Gradle from android/"
+#USAGE arg "[tasks]" var=#true
+#
+# The Android app, built with Gradle from android/. JAVA_HOME comes from mise; ANDROID_HOME defaults to Homebrew's SDK.
+set -euo pipefail
+(cd android && JAVA_HOME="$(mise where java)" ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}" ./gradlew "$@")

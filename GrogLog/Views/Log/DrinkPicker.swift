@@ -346,6 +346,7 @@ private struct DaySummaryBar: View {
     let pours: [Entry]
     @Environment(\.databaseContext) private var database
     @Environment(Prefs.self) private var prefs
+    @Environment(Celebration.self) private var celebration
 
     var body: some View {
         let logbook = database.logbook(prefs)
@@ -376,7 +377,7 @@ private struct DaySummaryBar: View {
             case .today, .unlogged, .untracked:
                 Text("Nothing logged").foregroundStyle(.secondary)
                 Spacer()
-                Button("Alcohol-free", systemImage: "leaf") { logbook.setAlcoholFree(true, on: day) }
+                Button("Alcohol-free", systemImage: "leaf") { logbook.markAlcoholFree(on: day, celebration) }
                     .tint(.dry)
             case .future:
                 EmptyView()

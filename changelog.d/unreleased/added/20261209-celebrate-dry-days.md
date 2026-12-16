@@ -1,0 +1,1 @@
+- **Alcohol-free days are celebrated.** Marking a day dry sets off confetti and a badge, dry days glisten in the calendar, and the progress charts light them with a green band. Reduce Motion keeps all of it still.

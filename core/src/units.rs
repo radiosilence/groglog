@@ -71,6 +71,11 @@ mod tests {
 
     #[test]
     fn strengths_are_above_zero_and_at_most_pure() {
-        assert!(!units_is_strength(0.0) && !units_is_strength(101.0) && units_is_strength(5.2) && units_is_strength(100.0));
+        assert!(
+            !units_is_strength(0.0)
+                && !units_is_strength(101.0)
+                && units_is_strength(5.2)
+                && units_is_strength(100.0)
+        );
     }
 }

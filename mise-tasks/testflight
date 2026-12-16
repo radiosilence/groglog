@@ -1,4 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
+#MISE description="Archives a signed build and uploads it to App Store Connect, where it lands in TestFlight"
+#MISE hide=true
 # Archives a signed build and uploads it to App Store Connect, where it lands in TestFlight.
 #
 # Needs APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the .p8 key's contents) in the environment, and
@@ -16,7 +18,7 @@ AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID
 # Offset by 1000 so a CI build number cannot collide with one uploaded by hand.
 BUILD=$((1000 + BUILD_NUMBER))
 
-scripts/core-apple.sh
+mise-tasks/core-apple
 xcodegen generate --quiet
 # shellcheck disable=SC2086
 xcodebuild archive -scheme GrogLog -destination 'generic/platform=iOS' -archivePath "$WORK/GrogLog.xcarchive" \

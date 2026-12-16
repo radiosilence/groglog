@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Installs on the connected device or running emulator"
+#MISE depends=["android:gradle :app:installDebug"]
+#
+# Installs on the connected device or running emulator. Installing over the app keeps its data.
+set -euo pipefail

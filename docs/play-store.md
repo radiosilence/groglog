@@ -1,7 +1,7 @@
 # Google Play listing
 
 What Play Console asks for, kept here so a change to the listing is reviewed like any other. The listing text and
-graphics live in [android/store/listing.toml](../android/store/listing.toml), which `scripts/play.py listing` sends to
+graphics live in [android/store/listing.toml](../android/store/listing.toml), which `mise run play listing` sends to
 Play; the rest of this page is the forms Play has no API for, answered once in Play Console, and the steps that only
 the developer can take. [app-store.md](app-store.md) is the iOS counterpart, and the two listings say the same thing
 where the apps do.
@@ -24,12 +24,12 @@ A personal account that sells nothing does not have to show a postal address on 
 ## Listing
 
 `android/store/listing.toml` holds the title (30 characters), short description (80) and full description (4000);
-`scripts/play.py listing` refuses text over those limits. The description is the iOS one with Apple Health replaced by
+`mise run play listing` refuses text over those limits. The description is the iOS one with Apple Health replaced by
 Health Connect and iCloud sync by Android's backup. Play's metadata policy forbids price and promotional words such as
 "free" or "best" in the title, icon and developer name, and reviewers apply it loosely to the short description too, so
 "free" appears only in the body.
 
-Graphics, rendered by `scripts/render-play-graphics.sh` from the pint glyph the iOS icon is drawn from:
+Graphics, rendered by `mise run render-play-graphics` from the pint glyph the iOS icon is drawn from:
 
 - **Icon** (512 × 512, `android/store/icon.png`): full-bleed, since Play applies its own corner mask.
 - **Feature graphic** (1024 × 500, `android/store/feature-graphic.png`): the name to the left and the glyph to the
@@ -169,7 +169,7 @@ is uploaded, and is required for app bundles.
 
 ### Creating the upload key
 
-`just android-upload-key` does everything in this section and the next in one step: it generates the key with a random
+`mise run android:upload-key` does everything in this section and the next in one step: it generates the key with a random
 password, stores both in 1Password and sets the four GitHub secrets, without leaving the keystore on disk. The
 commands below are what it runs.
 
@@ -244,7 +244,7 @@ android {
 
 ## Play API access
 
-`scripts/play.py` and CI publish through the Google Play Developer API as a service account. `just play-service-account`
+`mise run play` and CI publish through the Google Play Developer API as a service account. `mise run play:service-account`
 runs the commands below, keeping the key in 1Password and out of the working directory. Once:
 
 ```sh
@@ -267,7 +267,7 @@ day to reach the API.
 To use the script from a laptop:
 
 ```sh
-PLAY_SERVICE_ACCOUNT_JSON="$(op document get 'GrogLog Play service account' --vault Claude)" scripts/play.py status
+PLAY_SERVICE_ACCOUNT_JSON="$(op document get 'GrogLog Play service account' --vault Claude)" mise run play status
 ```
 
 ## From nothing to production
@@ -282,7 +282,7 @@ before Play will consider it for production. A tester who opts out and back in s
    Kingdom), App, Free; accept the declarations. The package name is fixed by the first upload as `cc.blit.groglog`.
 3. **App content.** Answer every form under Policy › App content as this page sets out: privacy policy, ads, app
    access, content rating, target audience, data safety, government app, financial features, health apps.
-4. **Store listing.** Set up API access (above) and run `scripts/play.py listing`, or paste the text from
+4. **Store listing.** Set up API access (above) and run `mise run play listing`, or paste the text from
    `listing.toml` and upload the graphics by hand. Add at least two phone screenshots. Set the category and contact
    details under Store settings.
 5. **Upload key and secrets.** Create the upload key and set the GitHub secrets (above).
@@ -297,7 +297,7 @@ before Play will consider it for production. A tester who opts out and back in s
    on a real phone; internal releases are not reviewed and need no waiting period.
 9. **Closed test.** Testing › Closed testing › Alpha. Create a Google Group for the testers (simplest for friends:
    they join the group, and the group is the tester list), add it under Testers, and set a feedback email. Promote the
-   internal release to Alpha (or run `scripts/play.py upload AAB alpha`), choose the countries, and send it to review.
+   internal release to Alpha (or run `mise run play upload AAB alpha`), choose the countries, and send it to review.
    Once approved, send the testers the opt-in link: each must open it while signed in to the Google account in the
    group, accept, and install from Play.
 10. **Fourteen days.** Keep at least 12 testers opted in for 14 consecutive days, and keep shipping to Alpha during
@@ -315,7 +315,7 @@ before Play will consider it for production. A tester who opts out and back in s
     - *Expected installs in the first year:* a modest range; the iOS app's numbers are the guide.
     - *Changes from the closed test* and *how readiness was judged:* from the notes kept in step 10.
     Review takes about a week. A refusal says what to fix, and can mean another 14-day test.
-12. **Production.** Testing › Closed testing › Promote release › Production, or `scripts/play.py upload AAB
+12. **Production.** Testing › Closed testing › Promote release › Production, or `mise run play upload AAB
     production`. Choose the countries, start a staged rollout (for example 20%), and raise it to 100% when nothing
     goes wrong. Production releases are reviewed, typically within a few days.
 

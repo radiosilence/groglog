@@ -30,7 +30,11 @@ pub fn day_civil(number: i64) -> Civil {
     let mp = (5 * doy + 2) / 153;
     let day = doy - (153 * mp + 2) / 5 + 1;
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    Civil { year: yoe + era * 400 + i64::from(month <= 2), month, day }
+    Civil {
+        year: yoe + era * 400 + i64::from(month <= 2),
+        month,
+        day,
+    }
 }
 
 /// 1 = Sunday … 7 = Saturday.
@@ -48,7 +52,11 @@ pub fn day_month_start(number: i64) -> i64 {
 #[uniffi::export]
 pub fn day_days_in_month(number: i64) -> i64 {
     let c = day_civil(number);
-    let next = if c.month == 12 { day_number(c.year + 1, 1, 1) } else { day_number(c.year, c.month + 1, 1) };
+    let next = if c.month == 12 {
+        day_number(c.year + 1, 1, 1)
+    } else {
+        day_number(c.year, c.month + 1, 1)
+    };
     next - day_month_start(number)
 }
 
@@ -64,8 +72,16 @@ pub fn day_format(number: i64) -> String {
 #[uniffi::export]
 pub fn day_parse(text: String) -> Option<i64> {
     let parts: Vec<&str> = text.split('-').collect();
-    let [year, month, day] = parts[..] else { return None };
-    let number = |part: &str| if part.bytes().all(|b| b.is_ascii_digit()) { part.parse::<i64>().ok() } else { None };
+    let [year, month, day] = parts[..] else {
+        return None;
+    };
+    let number = |part: &str| {
+        if part.bytes().all(|b| b.is_ascii_digit()) {
+            part.parse::<i64>().ok()
+        } else {
+            None
+        }
+    };
     let (year, month, day) = (number(year)?, number(month)?, number(day)?);
     if !(1900..=2200).contains(&year) || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
         return None;
@@ -108,10 +124,34 @@ mod tests {
 
     #[test]
     fn dates_parse_and_format() {
-        assert_eq!(day_format(day_parse("2026-09-19".into()).unwrap()), "2026-09-19");
-        assert_eq!(day_format(day_parse("2026-9-3".into()).unwrap()), "2026-09-03");
+        assert_eq!(
+            day_format(day_parse("2026-09-19".into()).unwrap()),
+            "2026-09-19"
+        );
+        assert_eq!(
+            day_format(day_parse("2026-9-3".into()).unwrap()),
+            "2026-09-03"
+        );
         assert!(day_parse("2024-02-29".into()).is_some());
-        for bad in ["2025-02-29", "2026-06-31", "0001-01-01", "999999999999999999-01-01", "30-09-2026", "2026-13-01", "19-09-2026", "2026-09", "nonsense", "", "1899-12-31", "-2026-09-19", "2026-09-19-", "+2026-09-19", "2026--09-19", "2026-+9-19", "2026-09-19-01"] {
+        for bad in [
+            "2025-02-29",
+            "2026-06-31",
+            "0001-01-01",
+            "999999999999999999-01-01",
+            "30-09-2026",
+            "2026-13-01",
+            "19-09-2026",
+            "2026-09",
+            "nonsense",
+            "",
+            "1899-12-31",
+            "-2026-09-19",
+            "2026-09-19-",
+            "+2026-09-19",
+            "2026--09-19",
+            "2026-+9-19",
+            "2026-09-19-01",
+        ] {
             assert_eq!(day_parse(bad.into()), None, "{bad}");
         }
     }
@@ -139,6 +179,9 @@ mod tests {
         let saturday = day_number(2026, 9, 19);
         assert_eq!(day_week_start(saturday, 2), day_number(2026, 9, 14));
         assert_eq!(day_week_start(saturday, 1), day_number(2026, 9, 13));
-        assert_eq!(day_week_start(day_number(2026, 9, 14), 2), day_number(2026, 9, 14));
+        assert_eq!(
+            day_week_start(day_number(2026, 9, 14), 2),
+            day_number(2026, 9, 14)
+        );
     }
 }

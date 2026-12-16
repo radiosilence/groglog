@@ -67,6 +67,7 @@ struct RootView: View {
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "log"
     @State private var calendarReselects = 0
     @State private var dayReselects = 0
+    @State private var celebration = Celebration()
 
     var body: some View {
         let today = prefs.clock.today
@@ -113,5 +114,7 @@ struct RootView: View {
         }
         // The Lock Screen widget's link opens straight onto the Log tab.
         .onOpenURL { if $0.host() == "log" { tab = "log" } }
+        .overlay { CelebrationOverlay() }
+        .environment(celebration)
     }
 }

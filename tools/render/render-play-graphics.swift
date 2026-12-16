@@ -1,6 +1,6 @@
 // Renders Google Play's store graphics from the in-app pint glyph, on the iOS icon's background, so the two stores
 // show the same mark. Play applies its own corner mask to the icon, so it is drawn full-bleed.
-// Run via scripts/render-play-graphics.sh.
+// Run via mise-tasks/render-play-graphics.
 import AppKit
 import SwiftUI
 

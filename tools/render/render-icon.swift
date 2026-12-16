@@ -1,5 +1,5 @@
 // Renders the app icon from the in-app pint glyph, so the icon matches the drink glyphs in the app.
-// Run via scripts/render-icon.sh.
+// Run via mise-tasks/render-icon.
 import AppKit
 import SwiftUI
 

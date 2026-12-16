@@ -1,0 +1,1 @@
+- **TestFlight builds say what they add.** A build's What to Test is the changelog since the latest release, as plain text, or the release's own entries for a release build; a build from main showed the last release's section.

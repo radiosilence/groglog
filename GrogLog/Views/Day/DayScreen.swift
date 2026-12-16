@@ -28,6 +28,7 @@ struct DayScreen: View {
     @Query<EntriesRequest> private var entries: [Entry]
     @Environment(Prefs.self) private var prefs
     @Environment(\.databaseContext) private var database
+    @Environment(Celebration.self) private var celebration
     @State private var adding = false
     @State private var editing: Entry?
     @State private var settingGoal = false
@@ -53,7 +54,7 @@ struct DayScreen: View {
             // The totals have no background of their own, so they get a section to themselves; sharing one would
             // make the chart the section's second row, squared off across the top instead of rounded.
             Section {
-                TotalsHeader(totals: totals, budget: budget, currency: prefs.currency)
+                TotalsHeader(totals: totals, budget: budget, limit: ledger.heatLimit(on: day, goal: prefs.goal), currency: prefs.currency)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 8, trailing: 4))
             }
@@ -119,7 +120,7 @@ struct DayScreen: View {
             case .today, .unlogged, .untracked:
                 Section {
                     Button {
-                        logbook.setAlcoholFree(true, on: day)
+                        logbook.markAlcoholFree(on: day, celebration)
                     } label: {
                         Label(status == .today ? "Mark today alcohol-free" : "It was alcohol-free", systemImage: "leaf")
                             .font(.headline)
@@ -135,7 +136,6 @@ struct DayScreen: View {
             }
         }
         .navigationTitle(title)
-        .sensoryFeedback(.success, trigger: status) { _, new in new == .alcoholFree }
         .safeAreaInset(edge: .bottom) {
             if status != .future {
                 Button { adding = true } label: {
@@ -224,6 +224,8 @@ private struct SpendSheet: View {
 struct TotalsHeader: View {
     let totals: DayTotals
     let budget: Double?
+    /// What the total's colour is judged against, which with no goal is the guideline rather than a budget.
+    let limit: Double?
     let currency: String
     @ScaledMetric(relativeTo: .largeTitle) private var figure = 52.0
     @Environment(\.dynamicTypeSize) private var size
@@ -237,7 +239,7 @@ struct TotalsHeader: View {
                     .font(.system(size: figure, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .foregroundStyle(totals.units > 0 ? Color.heat(units: totals.units, budget: budget) : .secondary)
+                    .foregroundStyle(totals.units > 0 ? Color.heat(units: totals.units, budget: limit) : .secondary)
                     .contentTransition(.numericText(value: totals.units))
                 Text(budget.map { "units of \($0.unitsText) budget" } ?? "units")
                     .font(.subheadline)
