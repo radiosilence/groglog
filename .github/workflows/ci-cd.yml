@@ -262,7 +262,8 @@ jobs:
   # would. A pull request's run is what tests the app.
   apple:
     name: iOS
-    runs-on: macos-26
+    # GitHub carries Xcode 27 only on its own image, not on macos-26, and the App Store requires the iOS 27 SDK.
+    runs-on: xcode-27
     needs: changes
     if: needs.changes.outputs.apple == 'true' && github.ref != 'refs/heads/main'
     timeout-minutes: 90

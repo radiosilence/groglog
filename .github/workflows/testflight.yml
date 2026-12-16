@@ -38,7 +38,8 @@ jobs:
     name: TestFlight
     needs: signable
     if: needs.signable.outputs.ready == 'true'
-    runs-on: macos-26
+    # GitHub carries Xcode 27 only on its own image, not on macos-26, and the App Store requires the iOS 27 SDK.
+    runs-on: xcode-27
     timeout-minutes: 90
     # One upload at a time. A pending upload is replaced by a newer one, which carries everything it would have.
     concurrency:
