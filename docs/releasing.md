@@ -39,8 +39,10 @@ since the latest release, or that release's own when nothing is unreleased, so a
 release, and `No changes for testers since X.` when only internal entries are. `mise run store whats-new BUILD` sets it
 by hand, from the checkout's changelog whichever build it names.
 
-Outside testers join through the public group's link, https://testflight.apple.com/join/GKQQyk7P. A build reaches them
-only once it has been added to that group and passed Apple's beta review, which the first build of each version needs.
+Outside testers join through the public group's link, https://testflight.apple.com/join/GKQQyk7P. A release's
+build is added to that group and submitted for Apple's beta review by the same workflow, which fails if it cannot;
+builds from other pushes stay with the internal group. `gh workflow run testflight.yml -f public=true` uploads `main`
+for both, and `mise run store whats-new BUILD --public` hands on a build already uploaded.
 
 ## Releasing a version
 

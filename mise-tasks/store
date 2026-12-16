@@ -13,7 +13,8 @@
     mise run store screenshots         retake the screenshots and replace the listing's set
     mise run store submit              attach this version's newest build and submit it for review
     mise run store withdraw            take the version out of review, to submit a newer build of it
-    mise run store whats-new BUILD     set a TestFlight build's What to Test from the changelog
+    mise run store whats-new BUILD     set a TestFlight build's What to Test from the changelog; with --public, also add
+                                      it to the public group and submit it for beta review
     mise run store review-attachment FILE   attach a file for App Review, such as a screen recording
 
 The version is MARKETING_VERSION in project.yml; `listing` and `submit` create it in App Store Connect when it doesn't
@@ -37,6 +38,8 @@ import requests
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BUNDLE_ID = "cc.blit.groglog"
+# The external TestFlight group behind the public link.
+PUBLIC_GROUP = "Public"
 API = "https://api.appstoreconnect.apple.com"
 # 6.9-inch iPhone: the one size App Store Connect requires, scaled down for the smaller ones.
 SCREENSHOT_TYPE = "APP_IPHONE_67"
@@ -307,8 +310,36 @@ def changelog_notes():
     return subprocess.run(["mise", "run", "-q", "changelog", "--notes"], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
-def whats_new(build_number):
-    """Waits for the build to finish processing, then sets what testers see when they install it."""
+def publish(app_id, build):
+    """Adds the build to the public group and submits it for beta review. Running it again changes nothing."""
+    number = build["attributes"]["version"]
+    groups = get("/v1/betaGroups", **{"filter[app]": app_id, "filter[name]": PUBLIC_GROUP})["data"]
+    group = next((g for g in groups if g["attributes"]["name"] == PUBLIC_GROUP), None)
+    if not group:
+        sys.exit(f"No TestFlight group named {PUBLIC_GROUP}")
+    # A build that has just finished processing is unknown to the group for a minute or so, which answers 404.
+    for attempt in range(10):
+        try:
+            call("POST", f"/v1/betaGroups/{group['id']}/relationships/builds", {"data": [{"type": "builds", "id": build["id"]}]})
+            break
+        except SystemExit as e:
+            if ": 404" not in str(e) or attempt == 9:
+                raise
+            print(f"Build {number} cannot join {PUBLIC_GROUP} yet, waiting")
+            time.sleep(30)
+    print(f"Build {number} added to {PUBLIC_GROUP}")
+    if get(f"/v1/builds/{build['id']}/betaAppReviewSubmission").get("data"):
+        print("Already submitted for beta review")
+        return
+    create("betaAppReviewSubmissions", relationships={"build": rel("builds", build["id"])})
+    print("Submitted for beta review")
+
+
+def whats_new(build_number, *flags):
+    """Waits for the build to finish processing, then sets what testers see when they install it. `--public` also hands it
+    to the public group."""
+    if set(flags) - {"--public"}:
+        sys.exit(__doc__)
     a = app()
     version = marketing_version()
     text = changelog_notes()
@@ -330,6 +361,8 @@ def whats_new(build_number):
     else:
         create("betaBuildLocalizations", {"locale": locale, "whatsNew": text}, {"build": rel("builds", build["id"])})
     print(f"What to Test set for {version} ({build_number}): {len(text)} characters")
+    if "--public" in flags:
+        publish(a["id"], build)
 
 
 if __name__ == "__main__":
