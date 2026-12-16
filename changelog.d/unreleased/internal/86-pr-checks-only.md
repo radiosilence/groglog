@@ -1,0 +1,1 @@
+- **Pull requests run the checks on Linux and build nothing.** The iOS tests, the Android bundle and the site's image run on main, where TestFlight waits for the iOS tests, so a pull request no longer holds a macOS runner.
