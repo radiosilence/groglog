@@ -17,6 +17,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -150,7 +152,7 @@ class LogScreenshots {
         compose.waitUntilAtLeastOneExists(hasText("Done"))
         compose.mainClock.advanceTimeBy(1_000)
         save("keypad-opened")
-        for (key in listOf("1", "3", "5")) compose.onNode(hasText(key) and hasClickAction()).performClick()
+        for (key in listOf("1", "2", "0")) compose.onNode(hasText(key) and hasClickAction()).performClick()
         save("keypad-typed")
     }
 
@@ -164,8 +166,9 @@ class LogScreenshots {
 
     @Test fun units() {
         show()
-        compose.onNodeWithContentDescription("Units").performTouchInput { longClick() }
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Units"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Units"))
+        compose.onNodeWithContentDescription("Units").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Units, 0.0 u"))
         compose.mainClock.advanceTimeBy(1_000)
         save("log-units")
     }

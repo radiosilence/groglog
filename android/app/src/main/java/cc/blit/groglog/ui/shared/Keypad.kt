@@ -168,7 +168,7 @@ fun Keypad(label: String, quantity: Quantity, entry: KeypadEntry, onChange: ((Ke
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
             // The figure it opened on is dimmed, since the next digit replaces it.
-            val color = if (entry.isEdited) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+            val color = if (entry.isEdited) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
             BasicText(
                 quantity.figure(value),
                 Modifier.weight(1f, fill = false).alignByBaseline(),
