@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+### Changed
+
+- **Entering figures.** Tapping a strength, size, price or number of units opens a large keypad made for that figure, in place of a small text field. Digits fill in from the right, so 4, 6 is 4.6% and 6, 5, 0 is £6.50, and the first one replaces what was there. Strengths and units are entered to one decimal place.
+
+### Internal
+
+- **The comparison shows what only GrogLog does, and what others charge for.** [groglog.io/compare](https://groglog.io/compare/) adds AlcoGrip, Drinker's Helper, Accountable and Drylendar, compares free and paid apps in a table each, and covers tapering plans, budgets, widgets, the drink catalogue and health readings. Its facts are in one file, which the home page reads too.
+- **The website has a pipeline of its own.** `site.yml` checks, publishes and deploys groglog.io, so a change to the site no longer waits for the apps' tests or an app release, and an app change no longer includes the site's jobs.
+
 ## 1.3.0
 
 ### Internal
