@@ -65,6 +65,9 @@ service. If you are dependent on alcohol, stopping suddenly can be dangerous: pl
 
 ## What's new
 
+Entering a strength, size, price or number of units opens a large keypad made for it. Digits fill in from the right, so
+4, 6 is 4.6% and 6, 5, 0 is £6.50, and the first one replaces what was there.
+
 Alcohol-free days are celebrated: marking a day dry sets off confetti and a badge, dry days glisten in the calendar,
 and the progress charts light them with a green band. Reduce Motion keeps all of it still.
 
