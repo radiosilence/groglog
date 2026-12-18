@@ -43,10 +43,11 @@ struct Store {
     #if DEBUG
     static func demo() -> Store {
         let prefs = Prefs(store: UserDefaults(suiteName: "demo")!)
-        prefs.goal = Goal(isEnabled: true, reductionPercent: 10, periodDays: 7)
+        let days = 120
+        prefs.goal = Goal(isEnabled: true, reductionPercent: 10, periodDays: 7, start: prefs.clock.start(of: prefs.clock.today - days))
         let database = try! AppDatabase.inMemory()
         let logbook = Logbook(writer: database.writer, clock: prefs.clock)
-        try! Seed.sample(logbook)
+        try! Seed.sample(logbook, days: days)
         return Store(database: database, prefs: prefs)
     }
     #endif

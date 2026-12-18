@@ -34,7 +34,7 @@ struct SetupScreen: View {
                 NavigationLink("Drinks") { DrinksScreen() }
                 Button("Reset prices to the catalogue", systemImage: "sterlingsign.arrow.trianglehead.counterclockwise.rotate.90") { resettingPrices = true }
                 Picker("Day ends at", selection: $prefs.rolloverHour) {
-                    ForEach(0..<9) { Text(ledger.clock.hourLabel(Double($0 - prefs.rolloverHour))).tag($0) }
+                    ForEach(0..<9) { Text(String(format: "%02d:00", $0)).tag($0) }
                 }
                 Picker("Currency", selection: $prefs.currency) {
                     ForEach(Rates.currencies, id: \.self) { Text($0) }

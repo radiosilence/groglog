@@ -1,0 +1,1 @@
+- **Running totals.** Weekly and monthly charts step at each drink. Past days use weekday labels, and Setup and Markdown exports show the full day boundary time.

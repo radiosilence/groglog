@@ -96,7 +96,8 @@ class DayChartTests {
         assertEquals(24.0, chart.at, 0.0)
         assertEquals(5.68, chart.today.value(chart.at)!!, 0.001)
         assertEquals(5.68 * 1.1, chart.top, 0.001)
-        assertTrue(chart.spoken.startsWith("Today 5.7 units"))
+        assertTrue(chart.today.name != "Today")
+        assertTrue(chart.spoken.startsWith("${chart.today.name} 5.7 units"))
         assertTrue(chart.spoken.endsWith("budget 4.0"))
     }
 

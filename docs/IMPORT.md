@@ -45,6 +45,7 @@ List `pours` instead. A pour with `volumeMl` is a drink (`abv` defaults from `ca
 - `category`: `beer`, `stout`, `cider`, `redWine`, `whiteWine`, `rose`, `bubbles`, `spirit`, `alcopop`, `cocktail`, `fortified`, `units`.
 - `vessel`: `pint`, `half`, `can`, `bottle`, `wineBottle`, `wineGlass`, `flute`, `shot`, `tumbler`, `coupe`.
 - `spentByHand`: the day's spend entered by hand, standing in for what its drinks cost. GrogLog's own backups carry it; leave it out and `cost` is taken from the pours.
+- If several pours share an ID, only the first is imported.
 - Top-level `dayStartsAtHour`, `currency` and `goal` restore settings when present; leave them out to keep yours.
 
 ## Prompt for converting screenshots

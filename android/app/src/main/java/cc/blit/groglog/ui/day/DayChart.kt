@@ -108,8 +108,8 @@ internal fun dayChart(day: DayKey, ledger: Ledger, budget: Double?, entries: Lis
     val from = floor(max(0.0, min(10.0, (firstHour ?: 10.0) - 1)))
     val week = ledger.weekBefore(day)
     val series = listOf(
-        ChartSeries("Today", GrogColors.grog, ledger.cumulative(entries, day, from, nowHour ?: 24.0)),
-        ChartSeries("Yesterday", gray.copy(alpha = 0.6f), if (ledger.isLogged(yesterday)) ledger.cumulative(entries, yesterday, from) else emptyList()),
+        ChartSeries(if (day == ledger.today) "Today" else day.localDate.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale), GrogColors.grog, ledger.cumulative(entries, day, from, nowHour ?: 24.0)),
+        ChartSeries(if (day == ledger.today) "Yesterday" else yesterday.localDate.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale), gray.copy(alpha = 0.6f), if (ledger.isLogged(yesterday)) ledger.cumulative(entries, yesterday, from) else emptyList()),
         // Named by its weekday, which is easier to place than "two days ago".
         ChartSeries(
             dayBefore.localDate.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale),

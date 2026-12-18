@@ -61,6 +61,13 @@ private fun Headline(units: Double, change: Double?) {
     }
 }
 
+private fun List<CurvePoint>.steps() = buildList {
+    for ((index, point) in this@steps.withIndex()) {
+        if (index > 0) add(point.x to this@steps[index - 1].units)
+        add(point.x to point.units)
+    }
+}
+
 /** This week's running total against the last few weeks, with the week's budget as a dashed line. */
 @Composable
 fun WeekCard(ledger: Ledger, goal: Goal, entries: List<Entry>) {
@@ -81,7 +88,6 @@ fun WeekCard(ledger: Ledger, goal: Goal, entries: List<Entry>) {
         lastWeek?.let {
             Text("Last week by now: ${it.unitsText} u", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        val curve = { points: List<CurvePoint> -> points.map { it.x to it.units } }
         val top = maxOf(1.0, (weeks.flatten() + current + budget).maxOfOrNull { it.units } ?: 0.0) * 1.1
         val plot = Plot(
             from = 0.0,
@@ -89,10 +95,10 @@ fun WeekCard(ledger: Ledger, goal: Goal, entries: List<Entry>) {
             top = top,
             lines = earlier.map { (index, week) ->
                 // Faint, and fainter with age, as the earlier days are on the Day chart: context, not data to read.
-                PlotLine(curve(week), earlierGrey.copy(alpha = listOf(0.4f, 0.25f, 0.15f)[min(index, 2)]), width = 1.5.dp)
+                PlotLine(week.steps(), earlierGrey.copy(alpha = listOf(0.4f, 0.25f, 0.15f)[min(index, 2)]), width = 1.5.dp)
             } + listOfNotNull(
-                budget.takeIf { it.isNotEmpty() }?.let { PlotLine(curve(it), GrogColors.dry, dash = listOf(4.dp, 4.dp)) },
-                PlotLine(curve(current), GrogColors.grog, width = 3.dp, fill = GrogColors.grog.copy(alpha = 0.3f)),
+                budget.takeIf { it.isNotEmpty() }?.let { PlotLine(it.map { point -> point.x to point.units }, GrogColors.dry, dash = listOf(4.dp, 4.dp)) },
+                PlotLine(current.steps(), GrogColors.grog, width = 3.dp, fill = GrogColors.grog.copy(alpha = 0.3f)),
             ),
             dots = current.lastOrNull()?.let { listOf(PlotDot(it.x, it.units, GrogColors.grog, 10.dp)) }.orEmpty(),
             xAxis = XAxis.Fixed((0..6).map { it.toDouble() to DateText.format(start + it, "EEE") }),
@@ -137,8 +143,8 @@ fun MonthCard(ledger: Ledger, entries: List<Entry>) {
             to = 31.0,
             top = top,
             lines = listOf(
-                PlotLine(shownPrevious.map { it.x to it.units }, earlierGrey.copy(alpha = 0.4f)),
-                PlotLine(current.map { it.x to it.units }, GrogColors.grog, width = 3.dp, fill = GrogColors.grog.copy(alpha = 0.35f)),
+                PlotLine(shownPrevious.steps(), earlierGrey.copy(alpha = 0.4f)),
+                PlotLine(current.steps(), GrogColors.grog, width = 3.dp, fill = GrogColors.grog.copy(alpha = 0.35f)),
             ),
             dots = current.lastOrNull()?.let { listOf(PlotDot(it.x, it.units, GrogColors.grog, 10.dp)) }.orEmpty(),
             rules = listOf(dayOfMonth.toDouble()),

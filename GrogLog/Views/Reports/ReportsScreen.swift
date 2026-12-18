@@ -767,6 +767,7 @@ private struct WeekPlot: View, Equatable {
             ForEach(Array(earlier.enumerated()), id: \.offset) { index, week in
                 ForEach(week) { point in
                     LineMark(x: .value("Day", point.x), y: .value("Units", point.units), series: .value("Week", "-\(index + 1)"))
+                        .interpolationMethod(.stepEnd)
                         // Faint, and fainter with age, as the earlier days are on the Day chart: context, not data to read.
                         .foregroundStyle(Color.gray.opacity([0.4, 0.25, 0.15][min(index, 2)]))
                         .lineStyle(StrokeStyle(lineWidth: 1.5))
@@ -779,8 +780,10 @@ private struct WeekPlot: View, Equatable {
             }
             ForEach(current) { point in
                 AreaMark(x: .value("Day", point.x), yStart: .value("Units", 0), yEnd: .value("Units", point.units))
+                    .interpolationMethod(.stepEnd)
                     .foregroundStyle(LinearGradient(colors: [Color.grog.opacity(0.3), Color.grog.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Day", point.x), y: .value("Units", point.units), series: .value("Week", "this"))
+                    .interpolationMethod(.stepEnd)
                     .foregroundStyle(Color.grog)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
             }
@@ -875,13 +878,16 @@ private struct MonthPlot: View, Equatable {
         Chart {
             ForEach(previous) {
                 LineMark(x: .value("Day", $0.x), y: .value("Units", $0.units), series: .value("Month", "Last"))
+                    .interpolationMethod(.stepEnd)
                     .foregroundStyle(Color.gray.opacity(0.4))
                     .lineStyle(StrokeStyle(lineWidth: 2))
             }
             ForEach(current) {
                 AreaMark(x: .value("Day", $0.x), yStart: .value("Units", 0), yEnd: .value("Units", $0.units))
+                    .interpolationMethod(.stepEnd)
                     .foregroundStyle(LinearGradient(colors: [Color.grog.opacity(0.35), Color.grog.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Day", $0.x), y: .value("Units", $0.units), series: .value("Month", "This"))
+                    .interpolationMethod(.stepEnd)
                     .foregroundStyle(Color.grog)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
             }
@@ -1037,6 +1043,7 @@ private struct SummaryTiles: View {
         // Complete weeks only: this one is still being drunk.
         let average = stats.count > 1 ? ledger.weeklyAverage(over: stats[0].start...(stats[stats.count - 1].start - 1)) : nil
 
+        let burgers = Int(totals.kcal / 250)
         // One column at the accessibility sizes, where two leave each figure too narrow to read.
         LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
             Tile(title: "Average week", value: average.map { "\($0.unitsText) u" } ?? "—")
@@ -1044,7 +1051,7 @@ private struct SummaryTiles: View {
             Tile(title: "Dry days", value: "\(dry) of \(days.count)", tint: .dry)
             Tile(title: "Not logged", value: "\(unlogged) days", detail: unlogged > 0 ? "Fill these in from Calendar" : nil)
             Tile(title: "Spent", value: totals.cost.money(currency))
-            Tile(title: "Calories", value: totals.kcal.kcalText, detail: "≈ \(Int(totals.kcal / 250)) burgers")
+            Tile(title: "Calories", value: totals.kcal.kcalText, detail: "≈ \(burgers) \(burgers == 1 ? "burger" : "burgers")")
         }
     }
 }
