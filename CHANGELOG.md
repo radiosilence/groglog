@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1
+
+### Fixed
+
+- **Running totals.** Weekly and monthly charts step at each drink. Past days use weekday labels, and Setup and Markdown exports show the full day boundary time.
+
+### Internal
+
+- **App Store What's new for 1.4.0.** The listing's release notes describe the keypad, above the changes since 1.1.1, the last version on the App Store.
+
 ## 1.4.0
 
 ### Changed
