@@ -40,6 +40,7 @@ fun SummaryTiles(ledger: Ledger, stats: List<WeekStat>, days: DayRange, currency
     val unlogged = stats.sumOf { it.unloggedDays }
     // Complete weeks only: this one is still being drunk.
     val average = if (stats.size > 1) ledger.weeklyAverage(stats.first().start..(stats.last().start - 1)) else null
+    val burgers = (totals.kcal / 250).toInt()
     val dryColour = GrogColors.dry
     val tiles = listOf(
         Tile("Average week", average?.let { "${it.unitsText} u" } ?: "—"),
@@ -47,7 +48,7 @@ fun SummaryTiles(ledger: Ledger, stats: List<WeekStat>, days: DayRange, currency
         Tile("Dry days", "$dry of ${days.count}", tint = dryColour),
         Tile("Not logged", "$unlogged days", if (unlogged > 0) "Fill these in from Calendar" else null),
         Tile("Spent", totals.cost.money(currency)),
-        Tile("Calories", totals.kcal.kcalText, "≈ ${(totals.kcal / 250).toInt()} burgers"),
+        Tile("Calories", totals.kcal.kcalText, "≈ $burgers ${if (burgers == 1) "burger" else "burgers"}"),
     )
     // One column at the largest text sizes, where two leave each figure too narrow to read.
     val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2

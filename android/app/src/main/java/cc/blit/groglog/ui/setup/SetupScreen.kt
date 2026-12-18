@@ -86,7 +86,6 @@ import androidx.navigation3.runtime.NavKey
 import cc.blit.groglog.container
 import cc.blit.groglog.data.Settings
 import cc.blit.groglog.export.Exporter
-import cc.blit.groglog.model.DayClock
 import cc.blit.groglog.model.Goal
 import cc.blit.groglog.model.Ledger
 import cc.blit.groglog.model.Rates
@@ -286,7 +285,7 @@ internal fun SetupHome(
                 RowDivider()
                 SettingsRow("Reset prices to the catalogue", icon = Icons.Outlined.PriceChange, onClick = { dialog = "prices" })
                 RowDivider()
-                SettingsRow("Day ends at", value = hourLabel(settings.rolloverHour, settings.rolloverHour), onClick = { dialog = "hour" })
+                SettingsRow("Day ends at", value = hourLabel(settings.rolloverHour), onClick = { dialog = "hour" })
                 RowDivider()
                 SettingsRow("Currency", value = settings.currency, onClick = { dialog = "currency" })
             }
@@ -354,7 +353,7 @@ internal fun SetupHome(
             title = "Day ends at",
             options = (0..8).toList(),
             selected = settings.rolloverHour,
-            label = { hourLabel(it, settings.rolloverHour) },
+            label = { hourLabel(it) },
             onSelect = {
                 dialog = null
                 onRolloverHour(it)
@@ -375,7 +374,7 @@ internal fun SetupHome(
     }
 }
 
-private fun hourLabel(hour: Int, rolloverHour: Int) = DayClock(rolloverHour).hourLabel((hour - rolloverHour).toDouble())
+private fun hourLabel(hour: Int) = "%02d:00".format(hour)
 
 @Composable
 private fun <T> ChoiceDialog(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {

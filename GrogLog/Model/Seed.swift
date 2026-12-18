@@ -7,7 +7,7 @@ nonisolated enum Seed {
     /// Sample history for demo mode's in-memory database. The current month shows a heavy first week, a failed dry
     /// spell, a binge starting at 5am on wine, then a taper of beers starting later each evening. Earlier months
     /// show a steady baseline.
-    static func sample(_ logbook: Logbook, days: Int = 120) throws {
+    static func sample(_ logbook: Logbook, days: Int) throws {
         let clock = logbook.clock
         let today = clock.today
         let thisMonth = today.monthStart

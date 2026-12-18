@@ -27,8 +27,8 @@ struct DayChart: View {
 
         let yesterdayLogged = ledger.isLogged(yesterday)
         let series = [
-            Series(name: "Today", color: .grog, points: ledger.cumulative(pours, on: day, from: from, through: nowHour ?? 24)),
-            Series(name: "Yesterday", color: .gray.opacity(0.6), points: yesterdayLogged ? ledger.cumulative(pours, on: yesterday, from: from) : []),
+            Series(name: day == ledger.today ? "Today" : day.date(in: clock.calendar).formatted(.dateTime.weekday(.abbreviated)), color: .grog, points: ledger.cumulative(pours, on: day, from: from, through: nowHour ?? 24)),
+            Series(name: day == ledger.today ? "Yesterday" : yesterday.date(in: clock.calendar).formatted(.dateTime.weekday(.abbreviated)), color: .gray.opacity(0.6), points: yesterdayLogged ? ledger.cumulative(pours, on: yesterday, from: from) : []),
             // Named by its weekday, which is easier to place than "two days ago".
             Series(name: dayBefore.date(in: clock.calendar).formatted(.dateTime.weekday(.abbreviated)), color: .gray.opacity(0.25),
                    points: ledger.isLogged(dayBefore) ? ledger.cumulative(pours, on: dayBefore, from: from) : []),
@@ -46,7 +46,7 @@ struct DayChart: View {
                     if let value = s.value(at: at) {
                         Text("\(value.unitsText)")
                             .foregroundStyle(s.color)
-                            .fontWeight(s.name == "Today" ? .bold : .regular)
+                            .fontWeight(s.id == series.first?.id ? .bold : .regular)
                     }
                 }
             }
@@ -98,7 +98,7 @@ private struct DayPlot: View, Equatable {
                     LineMark(x: .value("Hour", point.x), y: .value("Units", point.units), series: .value("Series", s.name))
                         .interpolationMethod(s.dashed ? .linear : .stepEnd)
                         .foregroundStyle(s.color)
-                        .lineStyle(StrokeStyle(lineWidth: s.name == "Today" ? 3 : 2, lineCap: .round, dash: s.dashed ? [4, 4] : []))
+                        .lineStyle(StrokeStyle(lineWidth: s.id == series.first?.id ? 3 : 2, lineCap: .round, dash: s.dashed ? [4, 4] : []))
                 }
             }
             ForEach(series[0].points) { point in

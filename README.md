@@ -49,8 +49,8 @@ Records are plain structs: `Drink` (what it is), `Favourite` (a drink + size + u
 
 Setup › Data exports:
 
-- **Markdown:** a readable log for pasting into an LLM.
-- **JSON backup:** everything, re-importable. Import merges: existing drinks, pours and days with drinks are never touched, so re-importing is safe.
+- **Markdown:** a readable log with the time each drinking day starts.
+- **JSON backup:** everything, re-importable. Import merges: existing drinks, pours and days with drinks are never touched, so re-importing is safe. If a pour appears twice in one file, the first copy wins.
 
 The JSON import is lenient enough to hand-convert other apps' data; see [docs/IMPORT.md](docs/IMPORT.md).
 

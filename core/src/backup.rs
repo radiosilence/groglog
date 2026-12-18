@@ -739,7 +739,12 @@ impl BackupDoc {
             format!(
                 "Exported {}. {}",
                 format.date_time(doc.exported_at.unwrap_or(now)),
-                doc.notes.clone().unwrap_or_default()
+                doc.day_starts_at_hour.map_or_else(
+                    || "UK units: 1 unit = 10 ml pure alcohol.".to_string(),
+                    |hour| format!(
+                        "UK units: 1 unit = 10 ml pure alcohol. Days start at {hour:02}:00."
+                    )
+                )
             ),
             String::new(),
         ];
@@ -1480,6 +1485,8 @@ mod tests {
     #[test]
     fn markdown_lists_the_goal_and_each_day() {
         let text = parse(IOS).markdown(0, Arc::new(Plain));
+        assert!(text.contains("Days start at 05:00."));
+        assert!(!text.contains("dayStartsAtHour"));
         assert!(text.starts_with("# Drinking log\n\nExported 2026-10-12T09:30:00Z. UK units"));
         assert!(text.contains("Goal: cut 1.5 units/day off the daily budget every 3 day(s), down to 14.0 units/week, on a fixed schedule from 52.5 units/week starting 2026-09-01."));
         assert!(
