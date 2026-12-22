@@ -1,0 +1,1 @@
+- **Pull requests skip the website build.** Pull requests run formatting, lint and tests; the website's prerender runs on `main`.

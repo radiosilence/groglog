@@ -39,7 +39,7 @@ skipped job passes. `Checks` needs every CI job and is the only status the rules
 on Linux and builds nothing, since the macOS runners are few and shared across the account: the iOS tests and the Android
 bundle run on main, and the TestFlight archive follows the iOS tests there.
 
-The website's is `.github/workflows/site.yml`. It prerenders the site on a pull request that changes it, and on main
+The website's is `.github/workflows/site.yml`. It lints the site on a pull request that changes it, and on main prerenders it,
 publishes the image and asks jaritanet to deploy it. Its status is not a required one, so check it before merging a change
 to the site. `site/templates/policy.html` is the one file both pipelines read, since the Android app packages it.
 
