@@ -3,15 +3,24 @@
 {% block title %}GrogLog: a drink diary for cutting down{% endblock %}
 
 {% block meta %}
-  <meta name="description" content="Log a drink in one tap, see where the day stands, and follow a plan to drink less. Free, with no account and no adverts, synced only through your own iCloud.">
+  <meta
+    name="description"
+    content="Log a drink in one tap, see where the day stands, and follow a plan to drink less. Free, with no account and no adverts, synced only through your own iCloud."
+  >
   <meta property="og:title" content="GrogLog">
-  <meta property="og:description" content="A drink diary for cutting down. Free, with no account, and synced only through your own iCloud.">
+  <meta
+    property="og:description"
+    content="A drink diary for cutting down. Free, with no account, and synced only through your own iCloud."
+  >
   <meta property="og:url" content="{{ origin }}/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{{ origin }}{{ assets.href("share.png") }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="GrogLog: a drink diary for cutting down. Free and private, with no account.">
+  <meta
+    property="og:image:alt"
+    content="GrogLog: a drink diary for cutting down. Free and private, with no account."
+  >
   <meta name="twitter:card" content="summary_large_image">
   <meta name="apple-itunes-app" content="app-id=6817137190">
   <link rel="canonical" href="{{ origin }}/">
@@ -24,7 +33,10 @@
     <p class="tagline">A drink diary for cutting down. Log a drink in one tap, see where the day stands, and follow a plan to drink less.</p>
     <a class="store" href="https://apps.apple.com/gb/app/groglog-drink-tracker/id6817137190"><img src="{{ assets.href("app-store.svg") }}" alt="Download on the App Store"></a>
     <p class="beta"><a href="https://testflight.apple.com/join/GKQQyk7P">Try the next version early on TestFlight</a></p>
-    <p class="android"><a href="https://github.com/radiosilence/groglog/releases/latest/download/GrogLog.apk">Download for Android</a>, the latest release as an APK to install directly.</p>
+    <p class="android">
+      <a href="https://github.com/radiosilence/groglog/releases/latest/download/GrogLog.apk">Download for Android</a>, the latest release as an APK to install
+      directly.
+    </p>
   </header>
 
   <div class="screens" aria-label="Screenshots">
@@ -38,8 +50,14 @@
   <main class="wrap">
     <section>
       <h2>Made for cutting down</h2>
-      <p>GrogLog is for people who want to drink less. It keeps an honest count and puts it where you can see it: today as a running total against yesterday and your usual day, a daily budget that comes down at the pace you set, and a calendar that shows each day as it went.</p>
-      <p>Your usual drinks sit on one screen, and a tap logs one. A forgotten day stays a gap rather than counting as a dry one, and a drink after midnight counts towards the evening it belonged to.</p>
+      <p>
+        GrogLog is for people who want to drink less. It keeps an honest count and puts it where you can see it: today as a running total against yesterday and
+        your usual day, a daily budget that comes down at the pace you set, and a calendar that shows each day as it went.
+      </p>
+      <p>
+        Your usual drinks sit on one screen, and a tap logs one. A forgotten day stays a gap rather than counting as a dry one, and a drink after midnight
+        counts towards the evening it belonged to.
+      </p>
     </section>
 
     <section>
@@ -50,7 +68,10 @@
         </div>
         <div class="pillar">
           <h3><span class="dot" style="background: var(--grog)"></span>Private</h3>
-          <p>There is no account and no server. Your log is stored on your phone and synced through your own iCloud account, which only you can read, and <a href="https://github.com/radiosilence/groglog">the source code</a> is public, so anyone can check.</p>
+          <p>
+            There is no account and no server. Your log is stored on your phone and synced through your own iCloud account, which only you can read, and
+            <a href="https://github.com/radiosilence/groglog">the source code</a> is public, so anyone can check.
+          </p>
         </div>
         <div class="pillar">
           <h3><span class="dot" style="background: var(--over)"></span>Offline</h3>
@@ -62,13 +83,34 @@
     <section>
       <h2>What it does</h2>
       <ul class="details">
-        <li><strong>One tap to log.</strong> The first screen brings up what you usually drink at that time of day. Home Screen widgets log a drink without opening the app, and the iPhone's Lock Screen shows today against your budget.</li>
-        <li><strong>Over eleven hundred drinks.</strong> Cask ale to Polish vodka, at their label strengths, with prices and calories. Add your own if yours is missing.</li>
-        <li><strong>A plan for cutting down.</strong> Choose the pace, and your daily budget comes down with it. GrogLog shows the date you would reach your target, and warns you if the plan is faster than UK clinical guidance advises.</li>
-        <li><strong>Today, as it happens.</strong> What you have had so far, hour by hour, against yesterday and your usual day, with what is left of today's budget and what it has cost.</li>
-        <li><strong>Days, weeks and months.</strong> Each week and month charted against the ones before, with your dry days, your streaks and the days of the week you drink most.</li>
-        <li><strong>Your body, the morning after.</strong> Heart rate, HRV and sleep from Apple Health or Health Connect, shown against what you drank the evening before, if you allow it.</li>
-        <li><strong>A log that stays yours.</strong> It comes back on a new iPhone through your own iCloud account, and you can export all of it whenever you want, as a backup or as a readable summary.</li>
+        <li>
+          <strong>One tap to log.</strong> The first screen brings up what you usually drink at that time of day. Home Screen widgets log a drink without
+          opening the app, and the iPhone's Lock Screen shows today against your budget.
+        </li>
+        <li>
+          <strong>Over eleven hundred drinks.</strong> Cask ale to Polish vodka, at their label strengths, with prices and calories. Add your own if yours is
+          missing.
+        </li>
+        <li>
+          <strong>A plan for cutting down.</strong> Choose the pace, and your daily budget comes down with it. GrogLog shows the date you would reach your
+          target, and warns you if the plan is faster than UK clinical guidance advises.
+        </li>
+        <li>
+          <strong>Today, as it happens.</strong> What you have had so far, hour by hour, against yesterday and your usual day, with what is left of today's
+          budget and what it has cost.
+        </li>
+        <li>
+          <strong>Days, weeks and months.</strong> Each week and month charted against the ones before, with your dry days, your streaks and the days of the
+          week you drink most.
+        </li>
+        <li>
+          <strong>Your body, the morning after.</strong> Heart rate, HRV and sleep from Apple Health or Health Connect, shown against what you drank the evening
+          before, if you allow it.
+        </li>
+        <li>
+          <strong>A log that stays yours.</strong> It comes back on a new iPhone through your own iCloud account, and you can export all of it whenever you
+          want, as a backup or as a readable summary.
+        </li>
       </ul>
     </section>
 
@@ -79,9 +121,12 @@
           <tr><th scope="col">App</th><th scope="col">Price</th><th scope="col">Needs an account</th><th scope="col">Collects data</th></tr>
         </thead>
         <tbody>
-{%- for (name, facts) in apps %}
-          <tr{% if loop.first %} class="us"{% endif %}><th scope="row">{{ name }}</th>{% for fact in facts %}<td>{{ fact.text }}{% if !fact.note.is_empty() %}<small>{{ fact.note }}</small>{% endif %}</td>{% endfor %}</tr>
-{%- endfor %}
+          {%- for (name, facts) in apps %}
+            <tr{% if loop.first %} class="us"{% endif %}>
+              <th scope="row">{{ name }}</th>
+              {% for fact in facts %}<td>{{ fact.text }}{% if !fact.note.is_empty() %}<small>{{ fact.note }}</small>{% endif %}</td>{% endfor %}
+            </tr>
+          {%- endfor %}
         </tbody>
       </table>
       <p class="more"><a href="/compare/">See the full comparison</a>, with what only GrogLog does and what others charge for.</p>
@@ -90,11 +135,20 @@
     <section>
       <h2>A note on safety</h2>
       <div class="care">
-        <p>GrogLog does not provide medical advice. It is intended to help you follow a plan agreed with your GP or an alcohol service. If you are dependent on alcohol, stopping suddenly can be dangerous: please speak to a doctor before you begin.</p>
-        <p>In England, <a href="https://www.nhs.uk/live-well/alcohol-advice/alcohol-support/">the NHS lists alcohol support services</a> near you, and Drinkline is free and confidential on 0300 123 1110. Alcoholics Anonymous is on 0800 9177 650, and Samaritans are there at any hour on 116 123.</p>
+        <p>
+          GrogLog does not provide medical advice. It is intended to help you follow a plan agreed with your GP or an alcohol service. If you are dependent on
+          alcohol, stopping suddenly can be dangerous: please speak to a doctor before you begin.
+        </p>
+        <p>
+          In England, <a href="https://www.nhs.uk/live-well/alcohol-advice/alcohol-support/">the NHS lists alcohol support services</a> near you, and Drinkline
+          is free and confidential on 0300 123 1110. Alcoholics Anonymous is on 0800 9177 650, and Samaritans are there at any hour on 116 123.
+        </p>
       </div>
       <div class="care urgent">
-        <p>Call 999 if you have a fit or seizure, see or hear things that are not there, or become confused while cutting down. These are signs that withdrawal has become serious.</p>
+        <p>
+          Call 999 if you have a fit or seizure, see or hear things that are not there, or become confused while cutting down. These are signs that withdrawal
+          has become serious.
+        </p>
       </div>
     </section>
   </main>
