@@ -1,3 +1,5 @@
+<img alt="" src="site/public/icon-256.png" width="96">
+
 # GrogLog
 
 A fast, local-first iOS drink tracker built around cutting down. Log in one tap, see the day as a running total against yesterday and your usual, and taper with a daily budget that works from what you drink.
