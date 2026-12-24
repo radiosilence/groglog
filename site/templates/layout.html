@@ -1,23 +1,23 @@
 <!doctype html>
 <html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %}</title>
-{%- block meta %}{% endblock %}
-  <link rel="icon" href="{{ assets.href("icon-256.png") }}">
-  <link rel="apple-touch-icon" href="{{ assets.href("apple-touch-icon.png") }}">
-  <link rel="stylesheet" href="{{ assets.href("style.css") }}">
-</head>
-<body>
-{% block body %}{% endblock %}
-  <footer class="wrap">
-    <a href="/">Home</a>
-    <a href="/compare/">Compare</a>
-    <a href="/privacy.html">Privacy</a>
-    <a href="/support.html">Support</a>
-    <a href="https://github.com/radiosilence/groglog">Source</a>
-    <span>© 2026 GrogLog</span>
-  </footer>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {%- block meta %}{% endblock %}
+    <link rel="icon" href="{{ assets.href("icon-256.png") }}">
+    <link rel="apple-touch-icon" href="{{ assets.href("apple-touch-icon.png") }}">
+    <link rel="stylesheet" href="{{ assets.href("style.css") }}">
+  </head>
+  <body>
+    {% block body %}{% endblock %}
+    <footer class="wrap">
+      <a href="/">Home</a>
+      <a href="/compare/">Compare</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/support.html">Support</a>
+      <a href="https://github.com/radiosilence/groglog">Source</a>
+      <span>© 2026 GrogLog</span>
+    </footer>
+  </body>
 </html>
