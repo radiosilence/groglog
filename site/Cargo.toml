@@ -14,11 +14,11 @@ anyhow = "1"
 askama = "0.16"
 axum = "0.8"
 # The release of the sdo that mise.toml installs.
-sando = { version = "0.5.1", features = ["assets"] }
+sando = { version = "0.6.0", features = ["assets"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 
 [build-dependencies]
-sando = { version = "0.5.1", default-features = false, features = ["build"] }
+sando = { version = "0.6.0", default-features = false, features = ["build"] }
 
 [lints.rust]
 unsafe_code = "forbid"
