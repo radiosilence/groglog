@@ -592,9 +592,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sando"
-version = "0.6.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3bd71052ca87dc50656b04c046e0478fea3567bbc4f49b361d3feb52724f34e"
+checksum = "748753b8c16e674a760b54a2c2a7111a4261e74681cb3a02955c302cd5160723"
 dependencies = [
  "bytes",
  "http",
@@ -609,6 +609,7 @@ dependencies = [
  "tokio",
  "toml",
  "tower-http",
+ "tower-layer",
  "tower-service",
  "writeable",
 ]

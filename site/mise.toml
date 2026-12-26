@@ -1,7 +1,7 @@
 [tools]
 # sdo builds, runs and prerenders the site. The library in Cargo.toml and the tasks' tag below are at the same release;
 # move all three together. Our own tool, so mise's wait before installing a new release is off.
-"github:radiosilence/sando" = { version = "0.6.0", minimum_release_age = "0" }
+"github:radiosilence/sando" = { version = "0.12.0", minimum_release_age = "0" }
 
 [settings]
 # Including tasks from a git source is experimental in mise.
@@ -9,4 +9,4 @@ experimental = true
 
 # `dev`, `serve` and `build`, from sandō.
 [task_config]
-includes = ["git::https://github.com/radiosilence/sando.git//tasks?ref=v0.6.0"]
+includes = ["git::https://github.com/radiosilence/sando.git//tasks?ref=v0.12.0"]
