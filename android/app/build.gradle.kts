@@ -76,6 +76,12 @@ android {
         unitTests.all {
             // Robolectric's Android 16 sandbox reaches into JDK internals that Java 21 keeps closed by default.
             it.jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+            // Robolectric downloads Android itself, 210 MB, on every CI run, and Maven Central refuses busy addresses
+            // such as the runners'. This is Google's mirror of it.
+            it.systemProperty(
+                "robolectric.dependency.repo.url",
+                "https://maven-central.storage-download.googleapis.com/maven2",
+            )
             // `-Pshots=DIR` renders the screenshot tests into DIR; without it they are skipped.
             it.systemProperty("groglog.shots", providers.gradleProperty("shots").getOrElse(""))
             // The model calls into the Rust core, which the tests load as a library built for this machine.

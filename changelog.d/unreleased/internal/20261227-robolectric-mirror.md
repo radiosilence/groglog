@@ -1,0 +1,1 @@
+- **Android tests download from Google's mirror.** Maven Central rate limits the CI runners, which failed every test that needs Robolectric.
