@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.2
+
+### Internal
+
+- **Dependencies are updated.** Every crate moves to its newest compatible release that is at least three days old. `cargo audit` now runs on every push to `main`, and a release waits for it.
+- **Pull requests skip the website build.** Pull requests run formatting, lint and tests; the website's prerender runs on `main`.
+- **The README begins with the logo.** It is the application's own icon, so the repository can be told by it on GitHub.
+- **Templates are formatted with askama-analyzer 0.9.0.** What they render does not change.
+- **The website is built with sandō 0.6.0.** The crate, `sdo` and the shared tasks move from 0.5.1. The pages are unchanged.
+- **The website is built with sandō 0.12.0.** The crate, `sdo` and the shared tasks move from 0.6.0. The pages are unchanged.
+
 ## 1.4.1
 
 ### Fixed
