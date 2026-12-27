@@ -102,7 +102,7 @@ pub fn sleep_asleep(sleep: SleepRow) -> f64 {
 #[uniffi::export]
 pub fn sleep_rem_share(sleep: SleepRow) -> Option<f64> {
     let asleep = sleep_asleep(sleep);
-    (sleep.unstaged == 0.0 && asleep > 0.0).then(|| sleep.rem / asleep)
+    (sleep.unstaged == 0.0 && asleep > 0.0).then_some(sleep.rem / asleep)
 }
 
 fn mean(values: &[f64]) -> Option<f64> {
