@@ -11,7 +11,7 @@ name = "groglog_core"
 crate-type = ["staticlib", "cdylib", "lib"]
 
 [dependencies]
-uniffi = "0.32"
+uniffi = "0.33"
 unicode-normalization = "0.1"
 serde = { version = "1", features = ["derive"] }
 # Swift writes doubles with up to 17 significant digits; the default parser can land one ULP off for those.
