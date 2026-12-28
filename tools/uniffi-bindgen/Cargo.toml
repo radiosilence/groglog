@@ -6,4 +6,4 @@ publish.workspace = true
 description = "Generates the Swift and Kotlin bindings from a built groglog-core library."
 
 [dependencies]
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
