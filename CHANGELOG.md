@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3
+
+### Internal
+
+- **Android tests download from Google's mirror.** Maven Central rate limits the CI runners, which failed every test that needs Robolectric.
+- **Cargo dependencies updated.** `tokio`.
+- **Cargo dependencies updated.** `uniffi`.
+- **Cargo dependencies updated.** `sando`.
+- **Cargo dependencies updated.** `sando`.
+
 ## 1.4.2
 
 ### Internal
